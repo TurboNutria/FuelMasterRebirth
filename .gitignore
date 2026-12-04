@@ -2,3 +2,7 @@
 xcuserdata/
 .swiftpm/
 DerivedData/
+
+# App Store working files (raw captures and framed images); only appstore/screenshots is kept
+appstore/captures/
+appstore/framed/
