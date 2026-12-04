@@ -1,0 +1,8 @@
+FuelMaster 2.0 está rehecha desde cero.
+
+- Nuevo diseño para iPhone, iPad y iPhone Duo.
+- Historial de precios de los últimos 7 días.
+- Widgets para la pantalla de inicio y la pantalla bloqueada.
+- App para Apple Watch.
+- Búsqueda por marca, localidad o código postal.
+- Carga mucho más rápido y funciona sin conexión.

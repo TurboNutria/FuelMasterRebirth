@@ -1,0 +1,1 @@
+petrol,diesel,gasolina,gasolinera,spain,price,refuel,lpg,cng,adblue,map,tank,saving,gas,forecourt

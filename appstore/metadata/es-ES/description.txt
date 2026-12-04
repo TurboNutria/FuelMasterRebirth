@@ -1,0 +1,27 @@
+FuelMaster te muestra dónde repostar más barato cerca de ti, con los precios oficiales que publica el Ministerio para la Transición Ecológica.
+
+Mapa y listas
+Cada gasolinera aparece en el mapa con su precio, en verde, amarillo o rojo según la media de tu zona. En la lista eliges entre la más barata y la más cercana, y puedes quedarte solo con las baratas.
+
+Cada gasolinera
+El precio de tu combustible, lo que cuesta llenar tu depósito, los otros combustibles que vende, su horario y cómo se ha movido el precio en los últimos 7 días comparado con la media de tu provincia. Desde ahí, «Cómo llegar» te abre la ruta.
+
+Favoritos
+Guarda las gasolineras donde sueles repostar y verás cuál es la más barata hoy y si ha subido o bajado cada una.
+
+Buscar
+Por marca, localidad o código postal.
+
+Widgets y Apple Watch
+La más barata cerca y tus favoritas, en la pantalla de inicio, en la pantalla bloqueada y en el Apple Watch, sin abrir la app.
+
+iPad y iPhone Duo
+La lista y el mapa a la vez. Con el iPhone Duo cerrado y en horizontal, la pantalla se convierte en un panel de precios como el de las gasolineras.
+
+Todos los combustibles
+Diésel, diésel premium, gasolina 95 y 98, GLP, GNC, GNL, diésel renovable y AdBlue.
+
+A tu manera
+Color de la app, modo claro u oscuro, colores de precio pensados para el daltonismo, una provincia por defecto si prefieres no compartir tu ubicación, y en español o inglés.
+
+Funciona sin conexión con los últimos precios descargados. Sin cuentas, sin anuncios y sin rastreo: tu ubicación solo se usa en tu dispositivo.

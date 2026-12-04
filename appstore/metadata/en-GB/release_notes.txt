@@ -1,0 +1,8 @@
+FuelMaster 2.0 has been rebuilt from scratch.
+
+- New design for iPhone, iPad and iPhone Duo.
+- Price history for the last 7 days.
+- Widgets for the Home Screen and the Lock Screen.
+- Apple Watch app.
+- Search by brand, town or postcode.
+- Loads much faster and works offline.

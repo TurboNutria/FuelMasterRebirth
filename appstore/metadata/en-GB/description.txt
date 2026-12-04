@@ -1,0 +1,27 @@
+FuelMaster shows you where to fill up for less near you in Spain, using the official prices published by the Spanish Ministry for the Ecological Transition.
+
+Map and lists
+Every station appears on the map with its price, in green, yellow or red against the average for your area. In the list, choose between cheapest and nearest, and keep only the cheap ones if you like.
+
+Every station
+The price of your fuel, what a full tank costs, the other fuels it sells, its opening hours and how the price has moved over the last 7 days compared with your province's average. From there, Directions opens the route.
+
+Favourites
+Save the stations where you usually fill up and see which is cheapest today and whether each one has gone up or down.
+
+Search
+By brand, town or postcode.
+
+Widgets and Apple Watch
+The cheapest nearby and your favourites on the Home Screen, the Lock Screen and your Apple Watch, without opening the app.
+
+iPad and iPhone Duo
+The list and the map side by side. With iPhone Duo closed and held sideways, the screen becomes a price board like the ones at petrol stations.
+
+Every fuel
+Diesel, premium diesel, 95 and 98 petrol, LPG, CNG, LNG, renewable diesel and AdBlue.
+
+Your way
+App colour, light or dark mode, price colours designed for colour blindness, a default province if you'd rather not share your location, and Spanish or English.
+
+Works offline with the last prices downloaded. No accounts, no ads and no tracking: your location is only used on your device.

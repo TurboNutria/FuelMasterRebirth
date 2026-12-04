@@ -1,0 +1,1 @@
+gasolina,diesel,precio,combustible,carburante,repostar,ahorro,glp,gnc,adblue,surtidor,mapa,depósito
