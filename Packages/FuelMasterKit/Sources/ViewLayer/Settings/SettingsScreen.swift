@@ -12,8 +12,12 @@ public struct SettingsScreen: View {
         self.viewModel = viewModel
     }
 
+    /// Pages are pushed by value on this stack. A plain `NavigationLink` in the split view's
+    /// sidebar went to the detail column instead, over the map with no way back (iPad QA, 2026-11-20).
+    @State private var path: [SettingsPage] = []
+
     public var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             SettingsList {
                 // The same rounded title as the other tabs. The system large title sat oddly and
                 // pushed things down in the side panel (QA on the Duo, 2026-10-29).
@@ -34,9 +38,7 @@ public struct SettingsScreen: View {
                     }
                 }
                 SettingsSection(nil) {
-                    NavigationLink {
-                        AppearanceScreen(viewModel: viewModel)
-                    } label: {
+                    SettingsPageLink { path.append(.appearance) } label: {
                         LabeledContent {
                             Text(verbatim: "\(String(localized: viewModel.settings.accent.name)) · \(String(localized: viewModel.settings.priceScale.name))")
                         } label: {
@@ -44,20 +46,14 @@ public struct SettingsScreen: View {
                         }
                     }
                     LanguageRow()
-                    NavigationLink {
-                        ProvincePicker(provinces: viewModel.provinces, selection: viewModel.settings.defaultProvinceID) { id in
-                            Task { await viewModel.setDefaultProvince(id) }
-                        }
-                    } label: {
+                    SettingsPageLink { path.append(.province) } label: {
                         LabeledContent {
                             if let name = viewModel.defaultProvinceName { Text(name) }
                         } label: {
                             Text("Provincia sin ubicación", bundle: .module)
                         }
                     }
-                    NavigationLink {
-                        LegalScreen(viewModel: viewModel)
-                    } label: {
+                    SettingsPageLink { path.append(.legal) } label: {
                         Text("Fuente y aviso legal", bundle: .module)
                     }
                 }
@@ -65,7 +61,50 @@ public struct SettingsScreen: View {
             #if os(iOS)
             .toolbarVisibility(.hidden, for: .navigationBar)
             #endif
+            .navigationDestination(for: SettingsPage.self) { page in
+                Group {
+                    switch page {
+                    case .appearance:
+                        AppearanceScreen(viewModel: viewModel)
+                    case .province:
+                        ProvincePicker(provinces: viewModel.provinces, selection: viewModel.settings.defaultProvinceID) { id in
+                            Task { await viewModel.setDefaultProvince(id) }
+                        }
+                    case .legal:
+                        LegalScreen(viewModel: viewModel)
+                    }
+                }
+                // In the split view's sidebar the pushed page got a second panel toggle; the
+                // map's own button already does that.
+                .toolbar(removing: .sidebarToggle)
+            }
         }
+    }
+}
+
+/// The pages Ajustes opens.
+enum SettingsPage: Hashable {
+    case appearance, province, legal
+}
+
+/// A row that opens a page: a button with the disclosure chevron a `NavigationLink` would draw.
+struct SettingsPageLink<Label: View>: View {
+    let action: () -> Void
+    @ViewBuilder let label: Label
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                label
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 }
 

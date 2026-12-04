@@ -15,21 +15,13 @@ public struct SearchScreen: View {
     }
 
     public var body: some View {
-        Group {
-            if usesSystemField {
-                // The search tab's own field, which the tab bar turns into.
-                stack.searchable(text: $viewModel.text, prompt: prompt)
-            } else {
-                stack
-            }
-        }
-        .task { await viewModel.start() }
+        stack
+            .task { await viewModel.start() }
     }
 
-    /// Only the tab bar has a place for the system field. In a panel it left an empty navigation
-    /// bar above the title and, on iPhone, a field cut off at the bottom (QA on the Duo, 2026-11-11).
-    private var usesSystemField: Bool { router.layoutMode == .tabs }
-
+    /// The screen's own field under the title, in every layout. `.searchable` needs the navigation
+    /// bar, which every tab hides so titles line up, so it never showed in the tabs layout; in a
+    /// panel it left an empty bar and, on iPhone, a field cut off at the bottom (QA 2026-11-11, 2026-11-20).
     private var prompt: Text { Text("Marca, localidad o C. P.", bundle: .module) }
 
     private var stack: some View {
@@ -41,7 +33,7 @@ public struct SearchScreen: View {
                         .foregroundStyle(ColorTokens.textPrimary)
                         .accessibilityAddTraits(.isHeader)
                         .padding(.top, 8)
-                    if !usesSystemField { SearchField(text: $viewModel.text, prompt: prompt) }
+                    SearchField(text: $viewModel.text, prompt: prompt)
                     Picker(selection: $viewModel.scope) {
                         ForEach(SearchScope.allCases, id: \.self) { $0.title.tag($0) }
                     } label: {
@@ -57,8 +49,7 @@ public struct SearchScreen: View {
             .scrollDismissesKeyboard(.immediately)
             .background(ColorTokens.background)
             #if os(iOS)
-            // Hidden like the other tabs, so the title sits at the same height. The search tab's
-            // field lives in the tab bar and doesn't need it.
+            // Hidden like the other tabs, so the title sits at the same height.
             .toolbarVisibility(.hidden, for: .navigationBar)
             #endif
             .navigationDestination(isPresented: router.detailPushBinding(on: .search)) {
@@ -194,12 +185,24 @@ struct SearchResultsCard: View {
 
 extension AppRouter {
     /// Pushes the detail on a tab's own stack (tabs layout, open Duo's left half).
+    /// A "closed" written back while the push is no longer shown (the layout changed and the
+    /// stack popped it) is ignored, so the station stays open in the new layout.
     func detailPushBinding(on tab: AppTab) -> Binding<Bool> {
-        Binding(get: { self.pushesDetail(on: tab) }, set: { self.isDetailPresented = $0 })
+        Binding(get: { self.pushesDetail(on: tab) },
+                set: { if $0 || self.pushesDetail(on: tab) { self.isDetailPresented = $0 } })
     }
 
-    /// The sheet or inspector beside the map.
+    /// The sheet beside the map, with the same rule as the push.
     var detailBesideMapBinding: Binding<Bool> {
-        Binding(get: { self.presentsDetailBesideMap }, set: { self.isDetailPresented = $0 })
+        Binding(get: { self.presentsDetailBesideMap },
+                set: { if $0 || self.presentsDetailBesideMap { self.isDetailPresented = $0 } })
+    }
+
+    /// The inspector only closes from its own Cerrar button. Every "closed" SwiftUI writes back
+    /// comes from the inspector going away as the window resizes (into the narrow panes or the
+    /// tabs), and it closed the station (iPad QA, 2026-11-20).
+    var detailInspectorBinding: Binding<Bool> {
+        Binding(get: { self.presentsDetailBesideMap },
+                set: { if $0 { self.isDetailPresented = true } })
     }
 }

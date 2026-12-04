@@ -85,7 +85,9 @@ public struct StationRow: View {
     }
 
     /// Always "hours · distance" first, then the street: on the same line when it fits, otherwise
-    /// on its own line below, wrapping rather than being cut to a few letters.
+    /// on its own line below, wrapping rather than being cut to a few letters. When even
+    /// "hours · distance" is too wide (12-hour ranges in a narrow panel), the distance moves down
+    /// to the street's line; before, the row overflowed the panel (iPad QA, 2026-11-20).
     private var detailLine: some View {
         ViewThatFits(in: .horizontal) {
             // Ideal widths, not a line limit: ViewThatFits drops to two lines before anything is cut.
@@ -93,10 +95,15 @@ public struct StationRow: View {
                 hoursAndDistance
                 Text(place(separated: true)).fixedSize()
             }
+            // Only the first line decides; the street below always wraps.
             VStack(alignment: .leading, spacing: 4) {
                 hoursAndDistance
-                Text(place(separated: false))
-                    .fixedSize(horizontal: false, vertical: true)
+                wrapping(place(separated: false))
+            }
+            // The last choice is used even when it doesn't fit, so nothing here is fixed wide.
+            VStack(alignment: .leading, spacing: 4) {
+                HoursLabel(hours)
+                wrapping(distanceAndPlace)
             }
         }
         .font(.rowDetail)
@@ -123,6 +130,20 @@ public struct StationRow: View {
         case .name, nil:
             return separator + AttributedString(address.street)
         }
+    }
+
+    /// Text that wraps to the width it's given and asks for none of its own, so ViewThatFits
+    /// doesn't count its unwrapped length.
+    private func wrapping(_ text: AttributedString) -> some View {
+        Text(text)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// "1,5 km · Calle Mayor, 3", for the narrowest layout of the detail line.
+    private var distanceAndPlace: AttributedString {
+        guard let distance else { return place(separated: false) }
+        return AttributedString(distance) + place(separated: true)
     }
 
     private func highlighted(_ text: String, when match: SearchMatch) -> AttributedString {

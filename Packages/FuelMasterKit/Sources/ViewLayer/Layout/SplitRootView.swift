@@ -33,7 +33,7 @@ struct SplitRootView: View {
                         .toolbar(removing: .sidebarToggle)
                 } detail: {
                     MapPane()
-                        .inspector(isPresented: router.detailBesideMapBinding) {
+                        .inspector(isPresented: router.detailInspectorBinding) {
                             NavigationStack { DetailPane(presentation: .inspector) }
                                 .inspectorColumnWidth(min: 300, ideal: 340, max: 400)
                         }
