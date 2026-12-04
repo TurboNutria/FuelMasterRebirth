@@ -2,9 +2,15 @@ import DomainLayer
 import Foundation
 import NetworkLayer
 
-/// Builds the ministry's URLs (see Bear note 03).
+/// Builds the ministry's URLs on one host (see Bear note 03).
 public struct NetworkRepository: Sendable {
-    public static let ministryBase = URL(string: "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/")!
+    /// The host MITECO's open-data catalog lists for the API.
+    public static let ministryBase = URL(string: "https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/")!
+    /// The original host, same paths and responses. Kept as a fallback: it was down for days in December 2026.
+    public static let legacyMinistryBase = URL(string: "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/")!
+
+    /// Every host serving the API, in the order to try them.
+    public static let ministryHosts = [NetworkRepository(base: ministryBase), NetworkRepository(base: legacyMinistryBase)]
 
     private let base: URL
 
