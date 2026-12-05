@@ -16,7 +16,7 @@ struct StatusPillStack: View {
             if isUpdating { UpdatingPill() }
             if showsOffline {
                 OfflinePill(age: pricesDate.map { format.relativeTimeInSentence($0, now: .now) },
-                            onDismiss: onDismissOffline)
+                            pricesDate: pricesDate, onDismiss: onDismissOffline)
             }
         }
         .padding(.bottom, 12)

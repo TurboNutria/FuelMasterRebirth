@@ -1,5 +1,6 @@
 import DomainLayer
 import SwiftUI
+import ViewModelLayer
 
 /// Colour tokens from the design canvas (Fundamentos and Apariencia). Light / dark pairs.
 /// Shared by the iPhone views (ViewLayer) and the watch views (WatchViewLayer).
@@ -45,8 +46,19 @@ public struct AccentColors: Sendable {
         case .preset(.graphite): AccentColors(fill: Color(hex: 0x4B5563), onFill: .white,
                                                tint: Color(light: 0x4B5563, dark: 0xA1A1AA, highLight: 0x374151, highDark: 0xD4D4D8))
         case .custom(let rgb):
-            AccentColors(fill: Color(rgb), onFill: rgb.prefersDarkLabel ? Color(hex: 0x1C1C1E) : .white, tint: Color(rgb))
+            AccentColors(fill: Color(rgb), onFill: rgb.prefersDarkLabel ? Color(hex: 0x1C1C1E) : .white, tint: customTint(rgb))
         }
+    }
+
+    /// The picked colour as text: darkened on light pages and lightened on dark ones until it
+    /// reads at 4.5:1 (7:1 with Increase Contrast). A pale yellow or a navy otherwise left the
+    /// menus, links and checkmarks nearly invisible. Measured against `cell`, the closest
+    /// background to text colour in each appearance, so it also holds on `background` and `surface`.
+    private static func customTint(_ rgb: CustomColor) -> Color {
+        let light = CustomColor(hex: 0xF2F2F2)
+        let dark = CustomColor(hex: 0x323236)
+        return Color(light: rgb.readable(on: light).hex, dark: rgb.readable(on: dark).hex,
+                     highLight: rgb.readable(on: light, ratio: 7).hex, highDark: rgb.readable(on: dark, ratio: 7).hex)
     }
 }
 
@@ -118,9 +130,7 @@ extension Color {
 extension CustomColor {
     /// Relative luminance check: light custom colours get a dark label so it stays readable.
     var prefersDarkLabel: Bool {
-        func channel(_ c: Double) -> Double { c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
-        let luminance = 0.2126 * channel(red) + 0.7152 * channel(green) + 0.0722 * channel(blue)
         // Contrast against white (1.05 / (L + 0.05)) drops below 4.5:1 above ≈ 0.183.
-        return luminance > 0.183
+        relativeLuminance > 0.183
     }
 }

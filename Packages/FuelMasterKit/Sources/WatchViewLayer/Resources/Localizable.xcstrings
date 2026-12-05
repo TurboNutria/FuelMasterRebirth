@@ -63,6 +63,16 @@
         }
       }
     },
+    "Añadir a favoritas" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to favourites"
+          }
+        }
+      }
+    },
     "Aún no tienes favoritas" : {
       "localizations" : {
         "en-GB" : {
@@ -193,16 +203,6 @@
         }
       }
     },
-    "Favorita" : {
-      "localizations" : {
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Favourite"
-          }
-        }
-      }
-    },
     "Favoritas" : {
       "localizations" : {
         "en-GB" : {
@@ -329,6 +329,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn’t load prices"
+          }
+        }
+      }
+    },
+    "Quitar de favoritas" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from favourites"
           }
         }
       }

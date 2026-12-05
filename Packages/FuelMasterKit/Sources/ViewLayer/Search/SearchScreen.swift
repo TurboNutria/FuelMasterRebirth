@@ -9,6 +9,7 @@ public struct SearchScreen: View {
     @Bindable var viewModel: SearchViewModel
 
     @Environment(AppRouter.self) private var router
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(viewModel: SearchViewModel) {
         self.viewModel = viewModel
@@ -34,12 +35,7 @@ public struct SearchScreen: View {
                         .accessibilityAddTraits(.isHeader)
                         .padding(.top, 8)
                     SearchField(text: $viewModel.text, prompt: prompt)
-                    Picker(selection: $viewModel.scope) {
-                        ForEach(SearchScope.allCases, id: \.self) { $0.title.tag($0) }
-                    } label: {
-                        Text("Buscar en", bundle: .module)
-                    }
-                    .pickerStyle(.segmented)
+                    scopePicker
                     if let summary { Text(summary).font(.footnote).foregroundStyle(ColorTokens.textSecondary) }
                     results
                 }
@@ -55,6 +51,29 @@ public struct SearchScreen: View {
             .navigationDestination(isPresented: router.detailPushBinding(on: .search)) {
                 DetailPane(presentation: .push)
             }
+        }
+    }
+
+    /// Todo / Marca / Localidad / C. P. as segments; at accessibility text sizes four segments
+    /// cut their names, so it folds into a menu, as Gasolineras' sort and filter do.
+    @ViewBuilder private var scopePicker: some View {
+        let picker = Picker(selection: $viewModel.scope) {
+            ForEach(SearchScope.allCases, id: \.self) { $0.title.tag($0) }
+        } label: {
+            Text("Buscar en", bundle: .module)
+        }
+        if typeSize.isAccessibilitySize {
+            Menu {
+                picker
+            } label: {
+                Label { viewModel.scope.title } icon: { Image(systemName: "chevron.down") }
+                    .labelStyle(.trailingIcon)
+            }
+            .plainAccentMenu()
+            .accessibilityLabel(Text("Buscar en", bundle: .module))
+            .accessibilityValue(viewModel.scope.title)
+        } else {
+            picker.pickerStyle(.segmented)
         }
     }
 
@@ -143,6 +162,9 @@ struct SearchField: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(ColorTokens.textSecondary)
+                        // About 44 pt to tap without growing the field's layout: a 44 pt frame
+                        // here made the accessibility audit see the text field as clipped.
+                        .contentShape(.rect.inset(by: -12))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Borrar", bundle: .module))

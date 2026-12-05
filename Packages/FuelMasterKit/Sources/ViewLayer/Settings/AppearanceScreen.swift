@@ -55,6 +55,10 @@ struct AccentSwatches: View {
             .overlay {
                 if case .custom = selection { ring(for: .custom(currentCustom)) }
             }
+            // A 44 pt tap area like the presets', with the same negative padding to keep the margin.
+            .frame(width: 44, height: 44)
+            .contentShape(.circle)
+            .padding(-2)
         }
         .padding(.vertical, 4)
     }

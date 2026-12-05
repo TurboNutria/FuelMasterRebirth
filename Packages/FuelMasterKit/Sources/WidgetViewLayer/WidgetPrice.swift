@@ -5,8 +5,8 @@ import SwiftUI
 import ViewModelLayer
 import WidgetKit
 
-/// The big price: the cheap colour of the user's scale, plain ink otherwise (as on the detail),
-/// dimmed when the prices are over an hour old.
+/// The big price: the cheap colour of the user's scale, plain ink otherwise (as on the detail).
+/// Over an hour old it's dimmed ink: a faded level colour fell under 3:1, faded ink stays at 4.5:1.
 struct WidgetPrice: View {
     let station: WidgetStation
     let scale: PriceScale
@@ -24,11 +24,11 @@ struct WidgetPrice: View {
             .lineLimit(1)
             .foregroundStyle(color)
             .widgetAccentable()
-            .opacity(isStale ? 0.55 : 1)
+            .opacity(isStale ? 0.6 : 1)
     }
 
     private var color: Color {
-        guard renderingMode == .fullColor, station.level == .cheap else { return ColorTokens.textPrimary }
+        guard renderingMode == .fullColor, station.level == .cheap, !isStale else { return ColorTokens.textPrimary }
         return PriceLevelColors.colors(for: .cheap, scale: scale).background
     }
 }

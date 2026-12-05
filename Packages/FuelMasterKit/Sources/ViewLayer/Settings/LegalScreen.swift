@@ -19,6 +19,7 @@ struct LegalScreen: View {
                     LabeledContent {
                         // «17 nov 2026, 14:45»: the month in words, so the day and month can't be swapped.
                         Text(date.formatted(.dateTime.day().month(.abbreviated).year().hour().minute().locale(format.locale)))
+                            .settingsValue()
                     } label: {
                         Text("Datos del", bundle: .module)
                     }

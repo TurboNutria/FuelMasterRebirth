@@ -34,7 +34,13 @@ public struct MapScreen: View {
             // The controls over the map stop growing at the largest standard size, as in Maps, so
             // the row fits; holding one shows it in the large content viewer.
             .overlay(alignment: .top) { topControls.dynamicTypeSize(...DynamicTypeSize.xxxLarge) }
-            .overlay(alignment: .bottom) { bottomStack.dynamicTypeSize(...DynamicTypeSize.xxxLarge) }
+            .overlay(alignment: .bottom) {
+                // With Gasolineras beside the map, its own pills already say this; two red pills
+                // side by side said it twice.
+                if !(router.showsPanel && router.selectedTab == .list) {
+                    bottomStack.dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                }
+            }
             .task { await viewModel.start() }
     }
 

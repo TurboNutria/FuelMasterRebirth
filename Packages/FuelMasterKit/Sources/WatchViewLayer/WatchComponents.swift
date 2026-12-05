@@ -35,6 +35,9 @@ struct WatchStationRow: View {
     /// Favoritas shows the change since yesterday (only when it moved) instead of the distance.
     var showsChange = false
     var change: PriceChange?
+    /// Prices over an hour old: the chip loses its level colour rather than fading the row,
+    /// which took the distance under 3:1. The cheapest station above shows the age.
+    var isStale = false
 
     @Environment(\.displayFormat) private var format
 
@@ -46,7 +49,7 @@ struct WatchStationRow: View {
                     .font(.headline)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
-                    WatchPriceChip(amount: summary?.price.amount, level: summary?.level)
+                    WatchPriceChip(amount: summary?.price.amount, level: isStale ? nil : summary?.level)
                     if showsChange {
                         if let change, change.direction != .same { WatchChangeText(change: change) }
                     } else if let distance = summary?.distance {

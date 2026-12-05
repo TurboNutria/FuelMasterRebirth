@@ -19,17 +19,24 @@ public struct CircularWidgetView: View {
         Gauge(value: content.gaugeFraction ?? 0) {
             Image(systemName: "fuelpump.fill")
         } currentValueLabel: {
-            Text(content.cheapest.map { shortPrice($0.price) } ?? "--")
-                .font(.system(.body, design: .rounded, weight: .heavy))
-                .minimumScaleFactor(0.6)
+            // Old prices get a clock over the price instead of fading the whole gauge, which
+            // left little to read on the Lock Screen.
+            VStack(spacing: 0) {
+                if content.staleAge != nil {
+                    Image(systemName: "clock").font(.caption2.weight(.bold))
+                }
+                Text(content.cheapest.map { shortPrice($0.price) } ?? "--")
+                    .font(.system(.body, design: .rounded, weight: .heavy))
+                    .minimumScaleFactor(0.6)
+            }
         }
         .gaugeStyle(.accessoryCircular)
-        .opacity(content.staleAge == nil ? 1 : 0.55)
         .widgetURL(content.cheapest?.link)
         .containerBackground(for: .widget) { AccessoryWidgetBackground() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: content.cheapest.map {
-            "\($0.name), \(format.priceWithCurrency($0.price)), \($0.level.spokenName)"
+            ["\($0.name), \(format.priceWithCurrency($0.price)), \($0.level.spokenName)", content.staleAge]
+                .compactMap { $0 }.joined(separator: ". ")
         } ?? String(localized: "Sin precios", bundle: .module)))
     }
 

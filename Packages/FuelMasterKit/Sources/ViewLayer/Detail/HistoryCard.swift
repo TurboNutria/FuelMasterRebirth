@@ -35,8 +35,13 @@ struct HistoryCard: View {
                         .font(.caption)
                         .foregroundStyle(ColorTokens.textSecondary)
                     Spacer(minLength: 8)
-                    Button(String(localized: "Reintentar", bundle: .module), action: onRetry)
-                        .font(.caption.weight(.semibold))
+                    Button(action: onRetry) {
+                        // Caption-sized text, but the usual 44 pt tap height.
+                        Text("Reintentar", bundle: .module)
+                            .frame(minHeight: 44)
+                            .contentShape(.rect)
+                    }
+                    .font(.caption.weight(.semibold))
                 }
             }
         }

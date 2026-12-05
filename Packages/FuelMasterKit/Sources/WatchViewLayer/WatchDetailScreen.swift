@@ -85,7 +85,10 @@ private struct WatchDetailContent: View {
 
             Button(action: onToggleFavorite) {
                 Label {
-                    Text("Favorita", bundle: .module)
+                    // Says what a tap does, as on the iPhone: the star's fill alone was the
+                    // only sign of the state.
+                    content.isFavorite ? Text("Quitar de favoritas", bundle: .module)
+                                       : Text("Añadir a favoritas", bundle: .module)
                 } icon: {
                     Image(systemName: content.isFavorite ? "star.fill" : "star")
                         .foregroundStyle(accent.tint)
@@ -96,7 +99,6 @@ private struct WatchDetailContent: View {
             .buttonStyle(.bordered)
             // A plain platter: only the star carries the accent (canvas: Watch · Detalle).
             .tint(.white)
-            .accessibilityAddTraits(content.isFavorite ? .isSelected : [])
         }
     }
 

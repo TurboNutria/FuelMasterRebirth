@@ -25,7 +25,7 @@ public struct RectangularWidgetView: View {
                     .font(.system(.title3, design: .rounded, weight: .heavy))
                     .monospacedDigit()
                     .widgetAccentable()
-                    .opacity(content.staleAge == nil ? 1 : 0.55)
+                    .opacity(content.staleAge == nil ? 1 : 0.6)
                 if let age = content.staleAge {
                     Label { Text(age) } icon: { Image(systemName: "clock") }
                         .font(.caption2.weight(.semibold))

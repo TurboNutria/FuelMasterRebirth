@@ -19,17 +19,25 @@ public struct UpdatingPill: View {
     }
 }
 
-/// Red "Sin conexión · precios de hace 2 h" with a close button. Announced once when it appears;
-/// the view model remembers a dismissal until the connection comes back.
+/// Red "Sin conexión · precios de hace 2 h" with a close button. Announced once per set of cached
+/// prices, not each time it appears: it reappeared, and spoke again, on every tab switch. The view
+/// model remembers a dismissal until the connection comes back.
 public struct OfflinePill: View {
     /// "hace 2 h", from `DisplayFormat.relativeTimeInSentence`. Nil when nothing is cached.
     let age: String?
+    /// When the cached prices were published: a new date means new prices, so being offline
+    /// again after them is worth saying again.
+    let pricesDate: Date?
     let onDismiss: () -> Void
 
-    public init(age: String?, onDismiss: @escaping () -> Void) {
+    public init(age: String?, pricesDate: Date? = nil, onDismiss: @escaping () -> Void) {
         self.age = age
+        self.pricesDate = pricesDate
         self.onDismiss = onDismiss
     }
+
+    /// The prices date last announced, shared by every pill (Mapa and Gasolineras each draw one).
+    @MainActor private static var announcedPricesDate: Date??
 
     public var body: some View {
         HStack(spacing: 8) {
@@ -59,6 +67,8 @@ public struct OfflinePill: View {
         .shadow(color: ColorTokens.offline.opacity(0.35), radius: 8, y: 6)
         .accessibilityElement(children: .contain)
         .onAppear {
+            guard Self.announcedPricesDate != .some(pricesDate) else { return }
+            Self.announcedPricesDate = .some(pricesDate)
             AccessibilityNotification.Announcement(message).post()
         }
     }

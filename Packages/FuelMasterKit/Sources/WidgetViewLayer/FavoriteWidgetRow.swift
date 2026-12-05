@@ -34,12 +34,14 @@ struct FavoriteWidgetRow: View {
                     .font(.system(.callout, design: .rounded, weight: .heavy))
                     .monospacedDigit()
                     .widgetAccentable()
+                    .opacity(isStale ? 0.6 : 1)
             } else {
                 if let change = station.change, change.direction != .same { ChangeLabel(change: change) }
-                PriceChip(amount: station.price, level: station.level)
+                // Old prices lose their level colour rather than fading the row, which took the
+                // distance under 3:1; the header's "Hace 3 h" says why.
+                PriceChip(amount: station.price, level: isStale ? nil : station.level)
             }
         }
-        .opacity(isStale ? 0.55 : 1)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "\(station.name), \(format.priceWithCurrency(station.price)), \(station.level.spokenName)"))
     }

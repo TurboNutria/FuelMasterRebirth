@@ -64,9 +64,8 @@ struct NearbyPage: View {
         ForEach(content.rows.dropFirst().prefix(Self.rowLimit - 1)) { row in
             NavigationLink(value: row.id) {
                 WatchStationRow(summary: row.summary, name: row.summary.station.name,
-                                brand: row.summary.station.brand, hours: row.hours)
+                                brand: row.summary.station.brand, hours: row.hours, isStale: staleAge != nil)
             }
-            .opacity(staleAge == nil ? 1 : 0.55)
         }
     }
 
@@ -81,7 +80,8 @@ struct NearbyPage: View {
 }
 
 /// The big price at the top of Cerca, with the station under it. Over an hour old, the price
-/// dims and its age shows in red instead of the hours and distance.
+/// turns to dimmed ink (a faded level colour fell under 3:1) and its age shows in red instead of
+/// the hours and distance.
 struct CheapestStation: View {
     let row: StationListRow
     let staleAge: String?
@@ -96,7 +96,7 @@ struct CheapestStation: View {
                 .font(.watchHeroPrice)
                 .monospacedDigit()
                 .foregroundStyle(priceColor)
-                .opacity(staleAge == nil ? 1 : 0.55)
+                .opacity(staleAge == nil ? 1 : 0.6)
             HStack(spacing: 8) {
                 StationLogo(brand: summary.station.brand, size: 22)
                 Text(summary.station.name)
@@ -119,7 +119,7 @@ struct CheapestStation: View {
 
     /// Cheap prices take their level colour; others stay in plain ink, as on the iPhone detail.
     private var priceColor: Color {
-        row.summary.level == .cheap ? PriceLevelColors.colors(for: .cheap, scale: scale).background
+        row.summary.level == .cheap && staleAge == nil ? PriceLevelColors.colors(for: .cheap, scale: scale).background
             : ColorTokens.textPrimary
     }
 

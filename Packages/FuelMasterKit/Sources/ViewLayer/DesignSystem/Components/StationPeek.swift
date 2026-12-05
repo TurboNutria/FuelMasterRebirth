@@ -134,6 +134,49 @@ private struct StationContextMenu: ViewModifier {
 }
 
 #if os(iOS)
+/// The clear view over a row takes its touches, so the row's button never shows its pressed
+/// state. This view veils the row in the page colour at half strength while a finger is on it,
+/// which looks like the plain button style's dimming. It's UIKit rather than SwiftUI state so the
+/// lift's snapshot can drop the veil at once. The scroll view delays the touch a moment and
+/// cancels it once the list scrolls, so rows don't flash while scrolling past.
+private final class PressTrackingView: UIView {
+    var isPressed = false {
+        didSet {
+            guard isPressed != oldValue else { return }
+            let veil = UIColor(ColorTokens.background).resolvedColor(with: traitCollection).withAlphaComponent(0.5)
+            if isPressed {
+                backgroundColor = veil
+            } else {
+                UIView.animate(withDuration: 0.2, delay: 0, options: [.allowUserInteraction, .beginFromCurrentState]) {
+                    self.backgroundColor = .clear
+                }
+            }
+        }
+    }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = .clear
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        super.touchesBegan(touches, with: event)
+        isPressed = true
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        super.touchesEnded(touches, with: event)
+        isPressed = false
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        super.touchesCancelled(touches, with: event)
+        isPressed = false
+    }
+}
+
 struct PeekAndPopActions {
     let favoriteTitle: String
     let favoriteImage: String
@@ -152,13 +195,16 @@ private struct PeekAndPop: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
 
     func makeUIView(context: Context) -> UIView {
-        let view = UIView()
-        view.backgroundColor = .clear
+        let view = PressTrackingView()
         view.isAccessibilityElement = false
         view.accessibilityElementsHidden = true
         view.addInteraction(UIContextMenuInteraction(delegate: context.coordinator))
-        view.addGestureRecognizer(UITapGestureRecognizer(target: context.coordinator,
-                                                         action: #selector(Coordinator.tapped)))
+        // The pointer's highlight on iPad, which the row's button gave before this view covered it.
+        view.addInteraction(UIPointerInteraction(delegate: nil))
+        let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tapped))
+        // Let the touch end normally, so the pressed look clears on lift rather than on cancel.
+        tap.cancelsTouchesInView = false
+        view.addGestureRecognizer(tap)
         return view
     }
 
@@ -215,8 +261,16 @@ private struct PeekAndPop: UIViewRepresentable {
         /// The row as drawn, with a little room each side, on the page colour with rounded corners.
         private func snapshotPreview(of view: UIView) -> UITargetedPreview? {
             guard let window = view.window else { return nil }
+            // The finger is still down, so drop the pressed veil first and let the snapshot wait
+            // for that change.
+            let wasPressed = (view as? PressTrackingView)?.isPressed ?? false
+            if let tracking = view as? PressTrackingView {
+                tracking.isPressed = false
+                tracking.layer.removeAllAnimations()
+                tracking.backgroundColor = .clear
+            }
             let frame = view.convert(view.bounds, to: window).insetBy(dx: -12, dy: 0)
-            guard let snapshot = window.resizableSnapshotView(from: frame, afterScreenUpdates: false,
+            guard let snapshot = window.resizableSnapshotView(from: frame, afterScreenUpdates: wasPressed,
                                                               withCapInsets: .zero) else { return nil }
             let parameters = UIPreviewParameters()
             parameters.backgroundColor = UIColor(ColorTokens.background)

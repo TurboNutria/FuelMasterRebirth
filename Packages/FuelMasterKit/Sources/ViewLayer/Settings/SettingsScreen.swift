@@ -41,6 +41,7 @@ public struct SettingsScreen: View {
                     SettingsPageLink { path.append(.appearance) } label: {
                         LabeledContent {
                             Text(verbatim: "\(String(localized: viewModel.settings.accent.name)) · \(String(localized: viewModel.settings.priceScale.name))")
+                                .settingsValue()
                         } label: {
                             Text("Apariencia", bundle: .module)
                         }
@@ -48,7 +49,7 @@ public struct SettingsScreen: View {
                     LanguageRow()
                     SettingsPageLink { path.append(.province) } label: {
                         LabeledContent {
-                            if let name = viewModel.defaultProvinceName { Text(name) }
+                            if let name = viewModel.defaultProvinceName { Text(name).settingsValue() }
                         } label: {
                             Text("Provincia sin ubicación", bundle: .module)
                         }
@@ -79,6 +80,14 @@ public struct SettingsScreen: View {
                 .toolbar(removing: .sidebarToggle)
             }
         }
+    }
+}
+
+extension View {
+    /// A row's value ("Naranja · Semáforo", "Madrid"). LabeledContent's own grey is the system
+    /// secondary label, about 3.4:1 on the page's #FAFAFA; this one is 6:1.
+    func settingsValue() -> some View {
+        foregroundStyle(ColorTokens.textSecondary)
     }
 }
 
@@ -114,6 +123,7 @@ struct TankSizeRow: View {
     let unit: QuantityUnit
     let onChange: (Decimal) -> Void
 
+    @Environment(\.displayFormat) private var format
     @FocusState private var isFocused: Bool
     /// Room for three digits, growing with the text size.
     @ScaledMetric(relativeTo: .body) private var fieldWidth: CGFloat = 52
@@ -143,6 +153,8 @@ struct TankSizeRow: View {
                     onChange(size - 1)
                 }
                 .labelsHidden()
+                // A stepper built from actions has no value of its own for VoiceOver to read.
+                .accessibilityValue(Text(format.quantity(size, unit: unit)))
             }
         } label: {
             Text("Depósito", bundle: .module)
@@ -171,6 +183,7 @@ struct LanguageRow: View {
             LabeledContent {
                 Text(Locale.current.localizedString(forLanguageCode: Locale.current.language.languageCode?.identifier ?? "es")?
                     .capitalized(with: Locale.current) ?? "")
+                    .settingsValue()
             } label: {
                 Text("Idioma", bundle: .module).foregroundStyle(ColorTokens.textPrimary)
             }
