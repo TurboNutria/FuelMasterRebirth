@@ -10,7 +10,6 @@ struct ShowOnMapButton: View {
 
     @Environment(AppRouter.self) private var router
     @Environment(MapViewModel.self) private var map
-    @Environment(\.accentColors) private var accent
 
     var body: some View {
         Button(action: showOnMap) {
@@ -18,8 +17,11 @@ struct ShowOnMapButton: View {
             Label { Text("Ver en el mapa", bundle: .module) } icon: { Image(systemName: "map") }
                 .labelStyle(.iconOnly)
                 .font(.body.weight(.semibold))
-                .foregroundStyle(accent.tint)
+                // Neutral, like the rest of the bar: orange is kept for "Cómo llegar".
+                .foregroundStyle(ColorTokens.textPrimary)
         }
+        // The bottom bar colours its glyphs with the tint, not the foreground style.
+        .tint(ColorTokens.textPrimary)
         .accessibilityIdentifier("showOnMap")
         .accessibilityShowsLargeContentViewer()
     }

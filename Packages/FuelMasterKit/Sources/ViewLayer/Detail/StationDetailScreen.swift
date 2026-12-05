@@ -96,6 +96,8 @@ struct StationDetailScreen: View {
                     ShareLink(item: url, subject: Text(content.station.name), message: Text(shareMessage(content))) {
                         Label { Text("Compartir", bundle: .module) } icon: { Image(systemName: "square.and.arrow.up") }
                     }
+                    // Neutral bar glyphs: orange is kept for "Cómo llegar" (and the star once set).
+                    .tint(ColorTokens.textPrimary)
                 }
                 FavoriteToggleButton(isFavorite: content.isFavorite, action: toggleFavorite)
                 if presentation == .inspector { CloseDetailButton() }

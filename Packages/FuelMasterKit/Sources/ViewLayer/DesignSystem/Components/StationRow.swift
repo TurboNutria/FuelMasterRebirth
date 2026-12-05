@@ -34,7 +34,7 @@ public struct StationRow: View {
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 8) {
-                        PriceChip(amount: summary.price.amount, level: summary.level)
+                        PriceChip(amount: summary.price.amount, level: summary.level, style: .text)
                         if let visibleChange { ChangeLabel(change: visibleChange) }
                     }
                     title
@@ -55,7 +55,7 @@ public struct StationRow: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     VStack(alignment: .trailing, spacing: 4) {
-                        PriceChip(amount: summary.price.amount, level: summary.level)
+                        PriceChip(amount: summary.price.amount, level: summary.level, style: .text)
                         if let visibleChange { ChangeLabel(change: visibleChange) }
                     }
                 }

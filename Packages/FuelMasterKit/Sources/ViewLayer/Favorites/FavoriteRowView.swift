@@ -31,7 +31,7 @@ struct FavoriteRowView: View {
                         .foregroundStyle(ColorTokens.textSecondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    PriceChip(amount: nil, level: nil)
+                    PriceChip(amount: nil, level: nil, style: .text)
                 }
                 .padding(.vertical, 12)
                 .frame(minHeight: 60)

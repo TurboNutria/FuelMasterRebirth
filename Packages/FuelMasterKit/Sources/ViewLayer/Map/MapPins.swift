@@ -4,8 +4,8 @@ import SwiftUI
 import ViewModelLayer
 
 /// A price pin on the map (canvas: "Mapa de gasolineras"). The station whose detail is open gets the
-/// large pin with a tail; the rest are small chips, and stations whose
-/// chips would overlap become a circle with their count. `PinMap` draws it once per look into
+/// large filled pin with a tail; the rest are neutral chips with the level in the digits, and
+/// stations whose chips would overlap become a circle with their count, in the same chip. `PinMap` draws it once per look into
 /// an image, so nothing here may depend on state.
 struct MapPinView: View {
     let pin: StationPin
@@ -27,25 +27,26 @@ struct MapPinView: View {
     }
 
     private func small(amount: Decimal?, level: PriceLevel?, brand: Brand?) -> some View {
-        PriceChip(amount: amount, level: level, size: .small, brand: brand)
-            .shadow(color: .black.opacity(0.14), radius: 3, y: 2)
+        PriceChip(amount: amount, level: level, size: .small, brand: brand, style: .pin)
+            .shadow(color: .black.opacity(0.12), radius: 2, y: 1)
     }
 
     private func highlighted(_ summary: StationSummary) -> some View {
         HighlightedPin(amount: summary.price.amount, level: summary.level, brand: summary.station.brand)
     }
 
-    /// A group of stations: a circle with how many there are, growing a little with the count. It
-    /// takes the text colour, dark on the light map and light on the dark one, so it needs no ring.
+    /// A group of stations: a circle with how many there are, growing a little with the count, in
+    /// the same neutral chip as the pins so it doesn't outweigh them.
     private func clusterCircle(_ count: Int) -> some View {
         let diameter: CGFloat = count < 10 ? 32 : count < 100 ? 40 : 48
         return Text(count, format: .number)
             .font(.system(.subheadline, design: .rounded, weight: .bold))
             .monospacedDigit()
-            .foregroundStyle(ColorTokens.background)
+            .foregroundStyle(ColorTokens.textPrimary)
             .frame(width: diameter, height: diameter)
-            .background(ColorTokens.textPrimary, in: .circle)
-            .shadow(color: .black.opacity(0.14), radius: 3, y: 2)
+            .background(ColorTokens.pinSurface, in: .circle)
+            .overlay { Circle().strokeBorder(ColorTokens.chipBorder, lineWidth: 0.5) }
+            .shadow(color: .black.opacity(0.12), radius: 2, y: 1)
     }
 }
 

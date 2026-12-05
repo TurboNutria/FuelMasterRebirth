@@ -115,7 +115,7 @@ struct PriceScaleRow: View {
                     Text(scale.name)
                         .foregroundStyle(ColorTokens.textPrimary)
                     ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 4) { chips }
+                        HStack(spacing: 16) { chips }
                         VStack(alignment: .leading, spacing: 4) { chips }
                     }
                     .environment(\.priceScale, scale)
@@ -135,8 +135,8 @@ struct PriceScaleRow: View {
     }
 
     @ViewBuilder private var chips: some View {
-        PriceChip(amount: Decimal(string: "1.859"), level: .cheap)
-        PriceChip(amount: Decimal(string: "1.929"), level: .average)
-        PriceChip(amount: Decimal(string: "2.019"), level: .expensive)
+        PriceChip(amount: Decimal(string: "1.859"), level: .cheap, style: .text)
+        PriceChip(amount: Decimal(string: "1.929"), level: .average, style: .text)
+        PriceChip(amount: Decimal(string: "2.019"), level: .expensive, style: .text)
     }
 }

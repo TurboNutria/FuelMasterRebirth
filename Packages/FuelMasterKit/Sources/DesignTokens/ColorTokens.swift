@@ -21,6 +21,8 @@ public enum ColorTokens {
     /// "↓ 0,020 €" / "↑ 0,010 €" in Favoritos (canvas colours, lighter in dark mode).
     public static let priceDown = Color(light: 0x1E5E2C, dark: 0x5BD07A, highLight: 0x14461F, highDark: 0x8BE5A3)
     public static let priceUp = Color(light: 0xA3261B, dark: 0xFF7B70, highLight: 0x7F1D14, highDark: 0xFFA9A1)
+    /// Map pins and group circles: white on the light map, a graphite a step above the dark one.
+    public static let pinSurface = Color(light: 0xFFFFFF, dark: 0x3A3A40)
 }
 
 /// Accent presets: fill, label on the fill, and the tint used for text and icons on light surfaces.
@@ -67,6 +69,8 @@ public struct AccentColors: Sendable {
 public struct PriceLevelColors: Sendable {
     public let background: Color
     public let foreground: Color
+    /// A hairline around neutral pins, which keeps overlapping ones apart.
+    public var rim: Color? = nil
 
     public static func colors(for level: PriceLevel, scale: PriceScale) -> PriceLevelColors {
         switch (scale, level) {
@@ -90,6 +94,31 @@ public struct PriceLevelColors: Sendable {
             PriceLevelColors(background: Color(light: 0xE4E6EB, dark: 0x3A3A40), foreground: Color(light: 0x1C1C1E, dark: 0xF2F2F7))
         case (.monochrome, .expensive):
             PriceLevelColors(background: Color(light: 0x9CA3AF, dark: 0x6E6E76), foreground: Color(light: 0x1C1C1E, dark: 0xF2F2F7))
+        }
+    }
+}
+
+extension PriceLevelColors {
+    /// Map pins: a neutral chip with the level in the digits, so a street of dear stations doesn't
+    /// turn the map into one block of colour. Each ink reads at 4.5:1 on `pinSurface` (7:1 with
+    /// Increase Contrast). Average stays neutral; monochrome has no hue to give, so its cheap pin
+    /// keeps the dark fill and expensive drops to grey. A nil level is the "---" placeholder.
+    public static func pin(for level: PriceLevel?, scale: PriceScale) -> PriceLevelColors {
+        func onSurface(_ foreground: Color) -> PriceLevelColors {
+            PriceLevelColors(background: ColorTokens.pinSurface, foreground: foreground, rim: ColorTokens.chipBorder)
+        }
+        func ink(_ light: UInt32, _ dark: UInt32, _ highLight: UInt32, _ highDark: UInt32) -> PriceLevelColors {
+            onSurface(Color(light: light, dark: dark, highLight: highLight, highDark: highDark))
+        }
+        guard let level else { return onSurface(ColorTokens.textSecondary) }
+        switch (scale, level) {
+        case (_, .average): return onSurface(ColorTokens.textPrimary)
+        case (.trafficLight, .cheap): return ink(0x1E7B34, 0x6FDC8C, 0x14461F, 0x9BEBB0)
+        case (.trafficLight, .expensive): return ink(0xB3261E, 0xFF8A80, 0x8E1C16, 0xFFB4AC)
+        case (.blueOrange, .cheap): return ink(0x0B63C4, 0x6CB4FF, 0x084D99, 0x9CCBFF)
+        case (.blueOrange, .expensive): return ink(0xB04A00, 0xFFB27A, 0x8A3D00, 0xFFCBA0)
+        case (.monochrome, .cheap): return colors(for: .cheap, scale: .monochrome)
+        case (.monochrome, .expensive): return onSurface(ColorTokens.textSecondary)
         }
     }
 }

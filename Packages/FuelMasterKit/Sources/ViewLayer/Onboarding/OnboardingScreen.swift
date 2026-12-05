@@ -184,8 +184,8 @@ struct WelcomePins: View {
     }
 
     private func chip(_ amount: String, _ level: PriceLevel) -> some View {
-        PriceChip(amount: Decimal(string: amount)!, level: level, size: .small)
-            .shadow(color: .black.opacity(0.14), radius: 3, y: 2)
+        PriceChip(amount: Decimal(string: amount)!, level: level, size: .small, style: .pin)
+            .shadow(color: .black.opacity(0.12), radius: 2, y: 1)
     }
 }
 
