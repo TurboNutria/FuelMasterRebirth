@@ -28,13 +28,16 @@ public struct DisplayFormat: Sendable {
             .rounded(rule: .toNearestOrAwayFromZero).locale(locale))
     }
 
-    /// "55 l" / "15 kg": a full tank in the product's unit.
+    /// "55 l" / "15 kg": a full tank in the product's unit, with a no-break space so a line never
+    /// ends between the number and the unit, as the euro sign already doesn't. In the iPad
+    /// Favoritos panel "Depósito lleno (55 l)" broke after "(55" (store screenshots, 2026-12-05).
     public func quantity(_ amount: Decimal, unit: QuantityUnit) -> String {
         let value = NSDecimalNumber(decimal: amount).doubleValue
-        switch unit {
-        case .litre: return Measurement(value: value, unit: UnitVolume.liters).formatted(quantityStyle())
-        case .kilogram: return Measurement(value: value, unit: UnitMass.kilograms).formatted(quantityStyle())
+        let text = switch unit {
+        case .litre: Measurement(value: value, unit: UnitVolume.liters).formatted(quantityStyle())
+        case .kilogram: Measurement(value: value, unit: UnitMass.kilograms).formatted(quantityStyle())
         }
+        return text.replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
     private func quantityStyle<U: Dimension>() -> Measurement<U>.FormatStyle {

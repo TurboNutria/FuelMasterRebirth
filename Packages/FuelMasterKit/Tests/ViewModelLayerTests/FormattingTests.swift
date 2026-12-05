@@ -22,6 +22,14 @@ struct FormattingTests {
         #expect(spanish.money(Decimal(string: "102.245")!) == "102,25\u{00A0}€")
     }
 
+    /// A no-break space, like the euro sign's, so "(55 l)" never splits across lines.
+    @Test func tankQuantitiesKeepNumberAndUnitTogether() {
+        #expect(spanish.quantity(55, unit: .litre) == "55\u{00A0}l")
+        #expect(spanish.quantity(Decimal(string: "55.5")!, unit: .litre) == "55,5\u{00A0}l")
+        #expect(spanish.quantity(15, unit: .kilogram) == "15\u{00A0}kg")
+        #expect(british.quantity(55, unit: .litre) == "55\u{00A0}l")
+    }
+
     @Test func metricDistances() {
         #expect(spanish.distance(meters: 1400) == "1,4 km")
         #expect(spanish.distance(meters: 3000) == "3,0 km")
