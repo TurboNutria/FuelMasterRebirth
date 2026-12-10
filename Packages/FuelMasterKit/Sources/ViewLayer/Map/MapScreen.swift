@@ -9,6 +9,7 @@ import ViewModelLayer
 /// where it was.
 public struct MapScreen: View {
     @Bindable var viewModel: MapViewModel
+    @State private var heatmap: PriceHeatmapResult?
 
     @Environment(AppRouter.self) private var router
     @Environment(\.freeTopInset) private var freeTopInset
@@ -19,9 +20,11 @@ public struct MapScreen: View {
 
     public var body: some View {
         // The controls stay inside the safe area; only the map runs under it.
+        let samples = viewModel.priceSamples
+        let result = heatmap?.samples == samples ? heatmap : nil
         Color.clear
             .background {
-                PinMap(pins: pins, highlightedID: router.highlightedStationID, cameraMove: viewModel.cameraMove,
+                PinMap(pins: pins, heatmap: result?.image, highlightedID: router.highlightedStationID, cameraMove: viewModel.cameraMove,
                        openingCamera: { [viewModel] in viewModel.openingCamera },
                        showsUserLocation: viewModel.showsUserLocation,
                        onViewportChange: { viewport, width, zoom in
@@ -33,7 +36,7 @@ public struct MapScreen: View {
             }
             // The controls over the map stop growing at the largest standard size, as in Maps, so
             // the row fits; holding one shows it in the large content viewer.
-            .overlay(alignment: .top) { topControls.dynamicTypeSize(...DynamicTypeSize.xxxLarge) }
+            .overlay(alignment: .top) { topControls(heatmap: result).dynamicTypeSize(...DynamicTypeSize.xxxLarge) }
             .overlay(alignment: .bottom) {
                 // With Gasolineras beside the map, its own pills already say this; two red pills
                 // side by side said it twice.
@@ -42,6 +45,21 @@ public struct MapScreen: View {
                 }
             }
             .task { await viewModel.start() }
+            .task(id: samples) {
+                guard !Task.isCancelled else { return }
+                guard let samples else {
+                    heatmap = nil
+                    return
+                }
+                do {
+                    let image = try await MetalPriceHeatmap.shared.render(samples)
+                    guard !Task.isCancelled else { return }
+                    heatmap = PriceHeatmapResult(samples: samples, image: image, failed: false)
+                } catch {
+                    guard !Task.isCancelled else { return }
+                    heatmap = PriceHeatmapResult(samples: samples, image: nil, failed: true)
+                }
+            }
     }
 
     private var pins: [StationPin] {
@@ -59,7 +77,7 @@ public struct MapScreen: View {
 
     // MARK: Overlays
 
-    private var topControls: some View {
+    private func topControls(heatmap: PriceHeatmapResult?) -> some View {
         // One container for the controls over the map, so their glass samples the map together.
         // Spacing 0: they stay separate shapes rather than melting into each other.
         GlassEffectContainer(spacing: 0) {
@@ -86,7 +104,19 @@ public struct MapScreen: View {
                         Task { await viewModel.centerOnUser() }
                     }
                 }
-                if router.showsMapMenus { statusPill.offset(y: -leftControlsLift) }
+                HStack(alignment: .top, spacing: 8) {
+                    if router.showsMapMenus { statusPill.offset(y: -leftControlsLift) }
+                    Spacer(minLength: 0)
+                    GlassIconButton(systemImage: viewModel.showsPriceHeatmap ? "square.3.layers.3d.top.filled" : "square.3.layers.3d",
+                                    label: Text("Mapa de calor de precios", bundle: .module)) {
+                        viewModel.showsPriceHeatmap.toggle()
+                    }
+                    .accessibilityAddTraits(viewModel.showsPriceHeatmap ? .isSelected : [])
+                }
+                if viewModel.showsPriceHeatmap, !viewModel.isZoomedOut {
+                    PriceHeatmapLegend(result: heatmap, pricesUnavailable: pricesUnavailable)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
             }
         }
         .padding(.horizontal, 16)
@@ -127,6 +157,11 @@ public struct MapScreen: View {
                 .padding(.vertical, 6)
                 .glassEffect(.regular, in: .capsule)
         }
+    }
+
+    private var pricesUnavailable: Bool {
+        if case .failed = viewModel.state { return true }
+        return false
     }
 
     private var bottomStack: StatusPillStack {

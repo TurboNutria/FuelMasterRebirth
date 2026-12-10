@@ -20,6 +20,7 @@ struct DetailBody: View {
             if let chart = content.chart, content.detail.price != nil {
                 HistoryCard(chart: chart, provinceName: content.station.address.province, compact: compact,
                             onRetry: onRetryHistory)
+                    .id([chart.history.stationID.rawValue, String(chart.history.product.rawValue)])
             }
             if !content.detail.otherPrices.isEmpty {
                 OtherPricesCard(prices: content.detail.otherPrices)
