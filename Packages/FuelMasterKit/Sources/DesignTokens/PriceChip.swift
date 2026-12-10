@@ -51,8 +51,7 @@ public struct PriceChip: View {
             if differentiateWithoutColor, let arrow {
                 Image(systemName: arrow).font(.caption.weight(.heavy))
             }
-            Text(amount.map(format.price) ?? "---")
-                .font(size == .regular ? .price : .system(.footnote, design: .rounded, weight: .bold))
+            digits
                 .monospacedDigit()
         }
         .foregroundStyle(colors?.foreground ?? ColorTokens.textSecondary)
@@ -67,6 +66,15 @@ public struct PriceChip: View {
         .fixedSize()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
+    }
+
+    /// "1,85⁹": the sign's raised third decimal. The placeholder stays "---".
+    private var digits: Text {
+        let font = size == .regular ? Font.price : .system(.subheadline, weight: .semibold).width(.condensed)
+        guard let amount else { return Text(verbatim: "---").font(font) }
+        let text = format.price(amount)
+        let small = Font.system(.caption2, weight: .semibold).width(.condensed)
+        return Text("\(Text(verbatim: String(text.dropLast())).font(font))\(Text(verbatim: String(text.suffix(1))).font(small).baselineOffset(size == .regular ? 5 : 4))")
     }
 
     /// Fills the small chip's height, inside a thin rim of the price colour.

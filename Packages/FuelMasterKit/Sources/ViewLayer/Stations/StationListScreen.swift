@@ -31,16 +31,24 @@ public struct StationListScreen: View {
                             VStack(alignment: .leading, spacing: 12) { fuelMenu; CompactFilters(viewModel: viewModel) }
                         }
                     } else {
-                        HStack(alignment: .firstTextBaseline, spacing: 20) {
-                            title.padding(.top, 8)
-                            Spacer(minLength: 8)
-                            fuelMenu
-                            LevelMenu(selection: $viewModel.levelFilter)
+                        // The board's header: the fuel is the title, the area and order under it.
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(alignment: .center, spacing: 20) {
+                                FuelTitleMenu(product: viewModel.product, products: viewModel.offeredProducts,
+                                              onSelect: selectFuel)
+                                Spacer(minLength: 8)
+                                LevelMenu(selection: $viewModel.levelFilter)
+                            }
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                ListHeader(viewModel: viewModel, leadsIntoMenu: true)
+                                SortMenu(sort: $viewModel.sort)
+                            }
+                            .font(.subheadline)
                         }
-                        SortPicker(sort: $viewModel.sort)
+                        .padding(.top, 8)
                     }
                     VStack(alignment: .leading, spacing: 4) {
-                        ListHeader(viewModel: viewModel)
+                        if !isBoardHeader { ListHeader(viewModel: viewModel) }
                         StationListContent(viewModel: viewModel)
                     }
                 }
@@ -69,6 +77,11 @@ public struct StationListScreen: View {
                     String(localized: "\(new) gasolineras cargadas", bundle: .module)).post()
             }
         }
+    }
+
+    /// The regular layout's header already carries the area line.
+    private var isBoardHeader: Bool {
+        router.layoutMode != .sideBySide && !typeSize.isAccessibilitySize
     }
 
     private var title: ScreenTitle {

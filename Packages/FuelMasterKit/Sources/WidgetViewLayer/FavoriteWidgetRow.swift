@@ -31,7 +31,7 @@ struct FavoriteWidgetRow: View {
             if accented {
                 if station.level != .average { LevelTag(level: station.level) }
                 Text(format.price(station.price))
-                    .font(.system(.callout, design: .rounded, weight: .heavy))
+                    .font(.system(.callout, weight: .bold).width(.condensed))
                     .monospacedDigit()
                     .widgetAccentable()
                     .opacity(isStale ? 0.6 : 1)
