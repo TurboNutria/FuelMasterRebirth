@@ -11,8 +11,8 @@ extension EnvironmentValues {
 }
 
 extension Font {
-    /// Prices on chips and rows (16 pt, rounded, bold).
-    public static let price = Font.system(.callout, design: .rounded, weight: .bold)
+    /// Prices on chips (16 pt, condensed, semibold): the board's digits at chip size.
+    public static let price = Font.system(.callout, weight: .semibold).width(.condensed)
 }
 
 extension Product {

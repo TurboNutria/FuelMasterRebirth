@@ -17,8 +17,9 @@ struct WidgetPrice: View {
     @Environment(\.widgetRenderingMode) private var renderingMode
 
     var body: some View {
-        Text(format.price(station.price))
-            .font(.system(size: size, weight: .heavy, design: .rounded))
+        // "1,85⁹": the sign's raised third decimal, as in the app.
+        let digits = format.price(station.price)
+        Text("\(Text(verbatim: String(digits.dropLast())).font(.system(size: size, weight: .bold).width(.condensed)))\(Text(verbatim: String(digits.suffix(1))).font(.system(size: size * 0.58, weight: .bold).width(.condensed)).baselineOffset(size * 0.29))")
             .monospacedDigit()
             .minimumScaleFactor(0.6)
             .lineLimit(1)

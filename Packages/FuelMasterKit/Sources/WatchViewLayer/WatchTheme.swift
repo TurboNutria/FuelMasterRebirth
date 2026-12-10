@@ -65,8 +65,8 @@ extension HoursSummary {
 
 extension Font {
     /// Large prices: the cheapest on Cerca and the detail's price. Scales with the text size.
-    static let watchHeroPrice = Font.system(.largeTitle, design: .rounded, weight: .heavy)
+    static let watchHeroPrice = Font.system(.largeTitle, weight: .bold).width(.condensed)
     /// Price chips in rows.
-    static let watchChip = Font.system(.body, design: .rounded, weight: .bold)
+    static let watchChip = Font.system(.body, weight: .bold).width(.condensed)
 }
 #endif
