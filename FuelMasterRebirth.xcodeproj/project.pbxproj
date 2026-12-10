@@ -516,7 +516,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = Config/FuelMasterRebirth.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Config/FuelMasterRebirth.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 9L854LSJNS;
@@ -560,7 +560,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = Config/FuelMasterRebirth.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Config/FuelMasterRebirth.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 9L854LSJNS;
@@ -603,7 +603,7 @@
 		000000000000000211000000 /* Debug configuration for PBXNativeTarget "FuelMasterWidgets" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = Config/FuelMasterWidgets.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Config/FuelMasterWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 9L854LSJNS;
@@ -633,7 +633,7 @@
 		000000000000000212000000 /* Release configuration for PBXNativeTarget "FuelMasterWidgets" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = Config/FuelMasterWidgets.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Config/FuelMasterWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 9L854LSJNS;
