@@ -10,25 +10,43 @@ struct HistoryCard: View {
     let compact: Bool
     let onRetry: () -> Void
 
+    private enum Mode: Hashable { case chart, calendar }
+    @State private var mode: Mode = .chart
+
     @Environment(\.displayFormat) private var format
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text("Últimos 7 días", bundle: .module)
+                Text("Historial de precios", bundle: .module)
                     .font(.headline)
                     .foregroundStyle(ColorTokens.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 if chart.isLoading { ProgressView().controlSize(.small) }
             }
-            HistoryChartView(chart: chart, compact: compact)
-                .frame(height: compact ? 100 : 160)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(chartSummary))
-                .accessibilityChartDescriptor(audioGraph)
-            HistoryLegend(provinceName: provinceName)
-            if !compact { HistoryStats(chart: chart) }
+            Picker(selection: $mode) {
+                Text("Gráfico", bundle: .module).tag(Mode.chart)
+                Text("Calendario", bundle: .module).tag(Mode.calendar)
+            } label: {
+                Text("Historial de precios", bundle: .module)
+            }
+            .pickerStyle(.segmented)
+
+            if mode == .chart {
+                Text("Últimos 7 días", bundle: .module)
+                    .font(.subheadline)
+                    .foregroundStyle(ColorTokens.textSecondary)
+                HistoryChartView(chart: chart, compact: compact)
+                    .frame(height: compact ? 100 : 160)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(chartSummary))
+                    .accessibilityChartDescriptor(audioGraph)
+                HistoryLegend(provinceName: provinceName)
+                if !compact { HistoryStats(chart: chart) }
+            } else {
+                HistoryCalendarView(history: chart.history)
+            }
             if chart.isIncomplete && !chart.isLoading {
                 HStack {
                     Text("Faltan días: no se pudo descargar el historial.", bundle: .module)

@@ -214,6 +214,29 @@ struct MapViewModelTests {
         #expect(harness.viewModel.offeredProducts == [.diesel, .petrol95E5])
     }
 
+    @Test func heatmapUsesLoadedStationsAndFollowsFuelChanges() async {
+        let harness = MapHarness(cached: stations)
+        let task = Task { await harness.viewModel.start() }
+        defer { task.cancel() }
+        harness.viewModel.viewportChanged(aroundSol, width: 390)
+        await harness.waitUntil { $0.state.content != nil }
+
+        #expect(harness.viewModel.priceSamples == nil)
+        harness.viewModel.showsPriceHeatmap = true
+        #expect(harness.viewModel.priceSamples?.product == .diesel)
+        #expect(harness.viewModel.priceSamples?.samples.count == 3)
+
+        await harness.viewModel.select(.petrol95E5)
+        #expect(harness.viewModel.priceSamples?.product != .diesel)
+        await harness.waitUntil { $0.priceSamples?.product == .petrol95E5 }
+        #expect(harness.viewModel.priceSamples?.samples.count == 3)
+
+        harness.viewModel.viewportChanged(
+            MapViewport(center: Fixtures.sol, latitudeDelta: 6, longitudeDelta: 6), width: 390
+        )
+        #expect(harness.viewModel.priceSamples == nil)
+    }
+
     @Test func zoomedOutLoadsNothing() async {
         let harness = MapHarness(remote: stations)
         let task = Task { await harness.viewModel.start() }
