@@ -11,4 +11,6 @@ public enum Metrics {
     /// The screen's one large price (detail, Favoritos' best, the peek) at the default text
     /// size. Use it with `@ScaledMetric(relativeTo: .largeTitle)` so it grows with Dynamic Type.
     public static let heroPrice: CGFloat = 44
+    /// Board digits in a station row ("1,85⁹").
+    public static let rowPrice: CGFloat = 26
 }

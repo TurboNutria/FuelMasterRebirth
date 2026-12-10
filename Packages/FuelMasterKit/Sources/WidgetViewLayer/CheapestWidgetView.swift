@@ -60,7 +60,7 @@ public struct CheapestWidgetView: View {
                 }
             } else {
                 Text("---")
-                    .font(.system(size: 40, weight: .heavy, design: .rounded))
+                    .font(.system(size: 40, weight: .bold).width(.condensed))
                     .foregroundStyle(ColorTokens.textSecondary)
                 Spacer(minLength: 6)
                 Text("Sin precios", bundle: .module)

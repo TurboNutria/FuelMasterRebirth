@@ -40,7 +40,7 @@ struct MapPinView: View {
     private func clusterCircle(_ count: Int) -> some View {
         let diameter: CGFloat = count < 10 ? 32 : count < 100 ? 40 : 48
         return Text(count, format: .number)
-            .font(.system(.subheadline, design: .rounded, weight: .bold))
+            .font(.system(.subheadline, weight: .bold).width(.condensed))
             .monospacedDigit()
             .foregroundStyle(ColorTokens.textPrimary)
             .frame(width: diameter, height: diameter)
@@ -68,7 +68,7 @@ struct HighlightedPin: View {
                 }
                 if level == .cheap { Image(systemName: "arrow.down").font(.caption.weight(.heavy)) }
                 Text(format.price(amount))
-                    .font(.system(.callout, design: .rounded, weight: .bold))
+                    .font(.system(.callout, weight: .bold).width(.condensed))
                     .monospacedDigit()
             }
             .foregroundStyle(colors.foreground)

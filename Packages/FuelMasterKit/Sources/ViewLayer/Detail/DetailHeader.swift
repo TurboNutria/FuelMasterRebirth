@@ -15,7 +15,7 @@ struct DetailHeader: View {
                     BrandLogo(brand: brand, size: 40)
                 }
                 Text(content.station.name)
-                    .font(.system(.title, design: .rounded, weight: .heavy))
+                    .font(.screenTitle)
                     .foregroundStyle(ColorTokens.textPrimary)
                     .accessibilityAddTraits(.isHeader)
             }
