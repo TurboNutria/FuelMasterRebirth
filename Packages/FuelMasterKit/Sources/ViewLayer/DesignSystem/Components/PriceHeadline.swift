@@ -17,7 +17,7 @@ struct PriceHeadline: View {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 HeroPrice(amount: price.amount, level: level)
                 Text(price.unit.pricePerUnit)
-                    .font(.system(.title3, design: .rounded))
+                    .font(.system(.title3).width(.condensed))
                     .foregroundStyle(ColorTokens.textSecondary)
             }
         }

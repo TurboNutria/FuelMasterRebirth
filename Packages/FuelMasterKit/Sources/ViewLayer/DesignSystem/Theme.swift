@@ -13,8 +13,8 @@ extension EnvironmentValues {
 
 /// Type styles from the canvas "Fundamentos". Everything scales with Dynamic Type.
 extension Font {
-    /// Screen titles: "Gasolineras" (34 pt, rounded, heavy).
-    static let screenTitle = Font.system(.largeTitle, design: .rounded, weight: .heavy)
+    /// Screen titles: "Gasolineras" (34 pt, condensed, bold), the price board's letters.
+    static let screenTitle = Font.system(.largeTitle, weight: .bold).width(.condensed)
     static let rowTitle = Font.system(.callout, weight: .semibold)
     static let rowDetail = Font.footnote
 }

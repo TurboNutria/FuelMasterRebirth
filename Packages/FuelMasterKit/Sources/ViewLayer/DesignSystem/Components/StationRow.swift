@@ -15,18 +15,24 @@ public struct StationRow: View {
     let highlight: SearchHighlight?
     /// Off in Favoritos, where every row is one.
     let showsFavoriteStar: Bool
+    /// Off on the price board, where the band's price stands for every row in it.
+    let showsPrice: Bool
+    let logoSize: CGFloat
 
     @Environment(\.displayFormat) private var format
     @Environment(\.accentColors) private var accent
     @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(_ summary: StationSummary, hours: HoursSummary, change: PriceChange? = nil,
-                highlight: SearchHighlight? = nil, showsFavoriteStar: Bool = true) {
+                highlight: SearchHighlight? = nil, showsFavoriteStar: Bool = true,
+                showsPrice: Bool = true, logoSize: CGFloat = 36) {
         self.summary = summary
         self.hours = hours
         self.change = change
         self.highlight = highlight
         self.showsFavoriteStar = showsFavoriteStar
+        self.showsPrice = showsPrice
+        self.logoSize = logoSize
     }
 
     public var body: some View {
@@ -34,7 +40,7 @@ public struct StationRow: View {
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 8) {
-                        PriceChip(amount: summary.price.amount, level: summary.level, style: .text)
+                        BoardPrice(amount: summary.price.amount, level: summary.level, size: Metrics.rowPrice)
                         if let visibleChange { ChangeLabel(change: visibleChange) }
                     }
                     title
@@ -46,23 +52,25 @@ public struct StationRow: View {
                 .foregroundStyle(ColorTokens.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                HStack(spacing: 16) {
-                    StationLogo(brand: summary.station.brand, size: 36)
-                        .padding(.trailing, -4)
+                HStack(spacing: showsPrice ? 16 : 12) {
+                    StationLogo(brand: summary.station.brand, size: logoSize)
+                        .padding(.trailing, showsPrice ? -4 : 0)
                     VStack(alignment: .leading, spacing: 4) {
                         title
                         detailLine
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    VStack(alignment: .trailing, spacing: 4) {
-                        PriceChip(amount: summary.price.amount, level: summary.level, style: .text)
-                        if let visibleChange { ChangeLabel(change: visibleChange) }
+                    if showsPrice {
+                        VStack(alignment: .trailing, spacing: 4) {
+                            BoardPrice(amount: summary.price.amount, level: summary.level, size: Metrics.rowPrice)
+                            if let visibleChange { ChangeLabel(change: visibleChange) }
+                        }
                     }
                 }
             }
         }
-        .padding(.vertical, 12)
-        .frame(minHeight: 60)
+        .padding(.vertical, showsPrice ? 12 : 8)
+        .frame(minHeight: showsPrice ? 60 : 48)
         .contentShape(.rect)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spokenText)
