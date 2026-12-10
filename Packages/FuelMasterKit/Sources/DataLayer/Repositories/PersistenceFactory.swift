@@ -4,7 +4,7 @@ import SwiftData
 
 /// Builds the two SwiftData containers. Called once by the App target (the composition root).
 public enum PersistenceFactory {
-    public static let appGroup = "group.com.turbonutria.FuelMaster"
+    public static let appGroup = "group.dev.aurasilos.FuelMaster"
     public static let cloudKitContainer = "iCloud.com.turbonutria.FuelMaster"
 
     /// Shared with the widget extension when the App Group is provisioned; otherwise the app's own
