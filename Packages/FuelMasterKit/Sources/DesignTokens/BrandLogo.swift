@@ -1,25 +1,39 @@
 import DomainLayer
 import SwiftUI
+#if os(iOS)
+import WidgetKit
+#endif
 
-/// A chain's round logo, as on the old FuelMaster's pins. The artwork is a white disc, so it reads
-/// on any price colour and on the dark map alike.
+/// A chain's bundled white badge, sized consistently across maps, lists, and widgets.
 public struct BrandLogo: View {
     let brand: Brand
     let size: CGFloat
+    let rendersInTintedWidget: Bool
 
-    public init(brand: Brand, size: CGFloat) {
+    public init(brand: Brand, size: CGFloat, rendersInTintedWidget: Bool = false) {
         self.brand = brand
         self.size = size
+        self.rendersInTintedWidget = rendersInTintedWidget
     }
 
     public var body: some View {
-        Image(brand: brand)
-            .resizable()
-            .interpolation(.high)
+        artwork
             .scaledToFit()
             .frame(width: size, height: size)
-            .clipShape(.circle)
             .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var artwork: some View {
+        let image = Image(brand: brand).resizable().interpolation(.high)
+        #if os(iOS)
+        if rendersInTintedWidget {
+            image.widgetAccentedRenderingMode(.desaturated)
+        } else {
+            image
+        }
+        #else
+        image
+        #endif
     }
 }
 
