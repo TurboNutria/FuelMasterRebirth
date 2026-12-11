@@ -114,6 +114,29 @@
         }
       }
     },
+    "%lld más" : {
+      "comment" : "Price board: opens the rest of a band",
+      "localizations" : {
+        "en-GB" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld gasolineras cargadas" : {
       "comment" : "VoiceOver announcement after the first load",
       "localizations" : {
@@ -623,6 +646,7 @@
       }
     },
     "Cerrar" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en-GB" : {
           "stringUnit" : {

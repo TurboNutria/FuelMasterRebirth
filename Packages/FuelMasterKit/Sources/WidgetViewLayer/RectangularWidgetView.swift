@@ -22,7 +22,7 @@ public struct RectangularWidgetView: View {
                     .font(.caption.weight(.semibold))
                     .lineLimit(1)
                 Text(format.priceWithCurrency(station.price))
-                    .font(.system(.title3, design: .rounded, weight: .heavy))
+                    .font(.system(.title3, weight: .bold).width(.condensed))
                     .monospacedDigit()
                     .widgetAccentable()
                     .opacity(content.staleAge == nil ? 1 : 0.6)

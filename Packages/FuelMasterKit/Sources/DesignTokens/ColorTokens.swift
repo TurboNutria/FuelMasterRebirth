@@ -4,25 +4,38 @@ import ViewModelLayer
 
 /// Colour tokens from the design canvas (Fundamentos and Apariencia). Light / dark pairs.
 /// Shared by the iPhone views (ViewLayer) and the watch views (WatchViewLayer).
-/// Dark mode is one neutral graphite ramp (not black, not navy): background, then surface and
-/// cell a step lighter each, with hairlines a little above the background.
+/// "Monolito" (2026-12-10): a warm ground, like forecourt concrete in daylight, and a warm
+/// graphite ramp in dark mode (background, then surface and cell a step lighter each, with
+/// hairlines a little above the background).
 public enum ColorTokens {
-    public static let background = Color(light: 0xFAFAFA, dark: 0x1A1A1D)
-    public static let surface = Color(light: 0xFFFFFF, dark: 0x242428)
-    public static let cell = Color(light: 0xF2F2F2, dark: 0x323236)
+    public static let background = Color(light: 0xF6F4EF, dark: 0x1C1B19)
+    public static let surface = Color(light: 0xFFFFFF, dark: 0x262421)
+    public static let cell = Color(light: 0xEDE9E1, dark: 0x33312D)
     // Increase Contrast: hairlines, outlines and secondary text a step further from the background.
-    public static let separator = Color(light: 0xEFEFEF, dark: 0x313136, highLight: 0xC9CCD3, highDark: 0x5A5A60)
+    public static let separator = Color(light: 0xE4E0D7, dark: 0x35332F, highLight: 0xC4BEB2, highDark: 0x5C5953)
     /// Outline of unselected filter chips.
-    public static let chipBorder = Color(light: 0xC9CCD3, dark: 0x4A4A50, highLight: 0x8E929B, highDark: 0x7A7A82)
-    public static let textPrimary = Color(light: 0x1C1C1E, dark: 0xF4F4F5, highLight: 0x000000, highDark: 0xFFFFFF)
-    public static let textSecondary = Color(light: 0x5B5F6B, dark: 0xA1A1AA, highLight: 0x3C3F47, highDark: 0xD4D4D8)
-    public static let closed = Color(light: 0x6B6F7A, dark: 0xA1A1AA, highLight: 0x3C3F47, highDark: 0xD4D4D8)
+    public static let chipBorder = Color(light: 0xCFC9BD, dark: 0x4D4A45, highLight: 0x8F897D, highDark: 0x7D7972)
+    public static let textPrimary = Color(light: 0x1C1B19, dark: 0xF5F3EE, highLight: 0x000000, highDark: 0xFFFFFF)
+    public static let textSecondary = Color(light: 0x5F5B53, dark: 0xA8A49B, highLight: 0x3E3B35, highDark: 0xD8D4CC)
+    public static let closed = Color(light: 0x6E6A61, dark: 0xA8A49B, highLight: 0x3E3B35, highDark: 0xD8D4CC)
     public static let offline = Color(light: 0xC42B1C, dark: 0xC42B1C, highLight: 0x9E1F13, highDark: 0x9E1F13)
     /// "↓ 0,020 €" / "↑ 0,010 €" in Favoritos (canvas colours, lighter in dark mode).
     public static let priceDown = Color(light: 0x1E5E2C, dark: 0x5BD07A, highLight: 0x14461F, highDark: 0x8BE5A3)
     public static let priceUp = Color(light: 0xA3261B, dark: 0xFF7B70, highLight: 0x7F1D14, highDark: 0xFFA9A1)
     /// Map pins and group circles: white on the light map, a graphite a step above the dark one.
-    public static let pinSurface = Color(light: 0xFFFFFF, dark: 0x3A3A40)
+    public static let pinSurface = Color(light: 0xFFFFFF, dark: 0x3B3935)
+
+    // The price sign: a dark panel in both modes (a step above the page in dark mode) with
+    // lit digits, as on the forecourt totem. Favoritos' cheapest and the detail's fuels.
+    public static let sign = Color(light: 0x1F1E1D, dark: 0x2B2926)
+    public static let signText = Color(hex: 0xF4F2EC)
+    /// Secondary text on the sign: 6:1 on it.
+    public static let signSecondary = Color(hex: 0xADA99F)
+    /// The selected row on the sign.
+    public static let signRow = Color(light: 0x2F2D2A, dark: 0x3A3834)
+    /// Lit digits: amber for prices, green for the cheapest.
+    public static let signAmber = Color(hex: 0xFFB547)
+    public static let signGreen = Color(hex: 0x9DF945)
 }
 
 /// Accent presets: fill, label on the fill, and the tint used for text and icons on light surfaces.

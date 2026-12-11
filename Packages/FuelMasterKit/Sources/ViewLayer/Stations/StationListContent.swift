@@ -9,6 +9,7 @@ struct StationListContent: View {
     let viewModel: StationListViewModel
 
     @Environment(AppRouter.self) private var router
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         switch viewModel.state {
@@ -19,7 +20,13 @@ struct StationListContent: View {
                 .padding(.top, 120)
                 .accessibilityLabel(Text("Cargando gasolineras", bundle: .module))
         case .content(let content), .updating(let content), .offline(let content, _):
-            StationCard(rows: content.rows, onSelect: select, onToggleFavorite: toggleFavorite)
+            // The board needs a price column beside the rows: by distance, or at accessibility
+            // text sizes, the plain rows stay.
+            if viewModel.sort == .cheapest, !typeSize.isAccessibilitySize {
+                PriceBoard(bands: content.bands, onSelect: select, onToggleFavorite: toggleFavorite)
+            } else {
+                StationCard(rows: content.rows, onSelect: select, onToggleFavorite: toggleFavorite)
+            }
         case .empty(let reason):
             EmptyListView(reason: reason, showsMapAction: router.layoutMode.hasMapTab,
                           onShowMap: showMap, onShowAll: showAllLevels)

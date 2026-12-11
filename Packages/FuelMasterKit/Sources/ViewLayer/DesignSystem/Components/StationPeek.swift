@@ -35,7 +35,7 @@ struct StationPeek: View {
                         BrandLogo(brand: brand, size: 36)
                     }
                     Text(summary.station.name)
-                        .font(.system(.title2, design: .rounded, weight: .heavy))
+                        .font(.system(.title2, weight: .bold).width(.condensed))
                         .foregroundStyle(ColorTokens.textPrimary)
                 }
                 .padding(.bottom, 4)

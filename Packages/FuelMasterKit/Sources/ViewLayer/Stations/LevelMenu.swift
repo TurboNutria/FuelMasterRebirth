@@ -15,7 +15,10 @@ struct LevelMenu: View {
                 Text("Filtro de precio", bundle: .module)
             }
         } label: {
+            // 44 pt wide to tap; the glyph stays on the margin.
             FilterIcon(isActive: selection != .all)
+                .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                .contentShape(.rect)
         }
         .plainAccentMenu()
         .accessibilityLabel(Text("Filtro de precio", bundle: .module))

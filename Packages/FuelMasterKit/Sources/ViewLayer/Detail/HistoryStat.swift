@@ -10,7 +10,7 @@ struct HistoryStat: View {
         VStack(alignment: .leading, spacing: 4) {
             title.font(.caption).foregroundStyle(ColorTokens.textSecondary)
             Text(value ?? "—")
-                .font(.subheadline.weight(.medium))
+                .font(.title3.weight(.semibold).width(.condensed))
                 .monospacedDigit()
                 .foregroundStyle(ColorTokens.textPrimary)
         }

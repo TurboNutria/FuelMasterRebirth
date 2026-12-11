@@ -24,7 +24,7 @@ struct TankCostRow: View {
                 .fixedSize(horizontal: false, vertical: true)
             if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
             Text(format.money(cost.amount))
-                .font(.system(.title3, design: .rounded, weight: .semibold))
+                .font(.system(.title3, weight: .semibold).width(.condensed))
                 .monospacedDigit()
                 .foregroundStyle(ColorTokens.textPrimary)
                 .fixedSize()

@@ -26,7 +26,7 @@ public struct CircularWidgetView: View {
                     Image(systemName: "clock").font(.caption2.weight(.bold))
                 }
                 Text(content.cheapest.map { shortPrice($0.price) } ?? "--")
-                    .font(.system(.body, design: .rounded, weight: .heavy))
+                    .font(.system(.body, weight: .bold).width(.condensed))
                     .minimumScaleFactor(0.6)
             }
         }
