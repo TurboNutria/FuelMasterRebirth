@@ -2,6 +2,17 @@ import DomainLayer
 import Foundation
 import Observation
 
+public struct MapPriceSamples: Sendable, Equatable {
+    public struct Sample: Sendable, Equatable {
+        public let coordinate: Coordinate
+        public let amount: Decimal
+    }
+
+    public let bounds: BoundingBox
+    public let product: Product
+    public let samples: [Sample]
+}
+
 public struct MapContent: Sendable, Equatable {
     public let pins: [StationPin]
     public let average: Decimal?
@@ -38,6 +49,7 @@ public final class MapViewModel {
     static let drawnAreaFactor: Double = 3
 
     public private(set) var product: Product = .diesel
+    public var showsPriceHeatmap = false
     public var levelFilter: LevelFilter = .all {
         didSet { if levelFilter != oldValue { observe() } }
     }
@@ -60,6 +72,7 @@ public final class MapViewModel {
     public private(set) var placeholderPins: [StationPin] = []
 
     private var result: NearbyResult?
+    private var resultRequest: NearbyRequest?
     private var content: MapContent?
     private var isRefreshing = false
     private var refreshFailure: DomainError?
@@ -115,6 +128,21 @@ public final class MapViewModel {
     }
 
     public var isZoomedOut: Bool { (viewport?.latitudeDelta ?? 0) > Self.maximumSpan }
+
+    public var priceSamples: MapPriceSamples? {
+        guard showsPriceHeatmap, !isZoomedOut, let loadedArea else { return nil }
+        if provinces.isEmpty {
+            return MapPriceSamples(bounds: loadedArea.bounds, product: product, samples: [])
+        }
+        guard let request, let resultRequest,
+              resultRequest.product == request.product, resultRequest.levels == request.levels,
+              resultRequest.area == request.area, resultRequest.provinces == request.provinces,
+              let result, result.freshness != nil else { return nil }
+
+        return MapPriceSamples(bounds: loadedArea.bounds, product: request.product, samples: result.stations.map {
+            MapPriceSamples.Sample(coordinate: $0.station.coordinate, amount: $0.price.amount)
+        })
+    }
 
     public var state: ScreenState<MapContent> {
         guard result?.freshness != nil, let content else {
@@ -296,6 +324,7 @@ public final class MapViewModel {
     private func apply(_ result: NearbyResult, for request: NearbyRequest) {
         guard request == self.request else { return }
         self.result = result
+        resultRequest = request
         redrawPins()
     }
 

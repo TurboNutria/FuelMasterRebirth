@@ -9,6 +9,7 @@ import ViewModelLayer
 @MainActor
 struct PinMap {
     let pins: [StationPin]
+    let heatmap: PriceHeatmapImage?
     let highlightedID: StationID?
     let cameraMove: CameraMove?
     /// Where the map starts; read once, when it's made, so the camera's reports don't redraw it.
@@ -57,6 +58,7 @@ struct PinMap {
         coordinator.onTap = onTap
         coordinator.onCameraMoveShown = onCameraMoveShown
         if mapView.showsUserLocation != showsUserLocation { mapView.showsUserLocation = showsUserLocation }
+        coordinator.showHeatmap(heatmap, on: mapView)
         coordinator.show(pins, highlightedID: highlightedID, on: mapView, environment: environment)
         coordinator.apply(cameraMove, to: mapView, animated: true)
     }

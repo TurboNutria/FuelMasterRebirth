@@ -34,51 +34,55 @@ final class HostScriptedNetwork: NetworkServiceProtocol {
 @Suite("Ministry host fallback")
 struct HostFallbackTests {
     let primary = "energia.serviciosmin.gob.es"
-    let legacy = "sedeaplicaciones.minetur.gob.es"
+    let fallback = "fallback.example.test"
 
-    @Test func triesTheCatalogHostFirst() {
-        #expect(NetworkRepository.ministryHosts.map { $0.provinces().url.host() } == [primary, legacy])
+    private var hosts: [NetworkRepository] {
+        [NetworkRepository(), NetworkRepository(base: URL(string: "https://\(fallback)/")!)]
+    }
+
+    @Test func usesOnlyTheCurrentMinistryHostByDefault() {
+        #expect(NetworkRepository.ministryHosts.map { $0.provinces().url.host() } == [primary])
     }
 
     @Test func fallsBackAndRemembersTheHostThatAnswered() async throws {
         let network = HostScriptedNetwork(failures: [primary: .http(status: 503)])
-        let repository = MinistryRepository(network: network)
+        let repository = MinistryRepository(network: network, hosts: hosts)
 
         let snapshot = try await repository.currentPrices(province: ProvinceID("28"))
         #expect(snapshot.stations.count == 894)
         _ = try await repository.currentPrices(province: ProvinceID("28"))
 
         // The second request skips the host that was down.
-        #expect(network.hostsAsked == [primary, legacy, legacy])
+        #expect(network.hostsAsked == [primary, fallback, fallback])
     }
 
     @Test func stillUsesTheFirstHostWhenItWorks() async throws {
-        let network = HostScriptedNetwork(failures: [legacy: .http(status: 503)])
-        _ = try await MinistryRepository(network: network).currentPrices(province: ProvinceID("28"))
+        let network = HostScriptedNetwork(failures: [fallback: .http(status: 503)])
+        _ = try await MinistryRepository(network: network, hosts: hosts).currentPrices(province: ProvinceID("28"))
         #expect(network.hostsAsked == [primary])
     }
 
     @Test func historyFallsBackToo() async throws {
         let network = HostScriptedNetwork(failures: [primary: .timedOut],
                                           fixture: "EstacionesTerrestresHist_FiltroProvinciaProducto_19-10-2026_28_4")
-        let snapshot = try await MinistryRepository(network: network)
+        let snapshot = try await MinistryRepository(network: network, hosts: hosts)
             .history(province: ProvinceID("28"), product: .diesel, day: Date(timeIntervalSince1970: 0))
         #expect(snapshot.prices.count > 800)
-        #expect(network.hostsAsked == [primary, legacy])
+        #expect(network.hostsAsked == [primary, fallback])
     }
 
     /// One host unreachable and the other down reads as the server being down, not as no connection.
     @Test func reportsTheServerAsDownRatherThanOffline() async {
-        let network = HostScriptedNetwork(failures: [primary: .http(status: 503), legacy: .offline])
+        let network = HostScriptedNetwork(failures: [primary: .http(status: 503), fallback: .offline])
         await #expect(throws: DomainError.serverUnavailable) {
-            try await MinistryRepository(network: network).currentPrices(province: ProvinceID("28"))
+            try await MinistryRepository(network: network, hosts: hosts).currentPrices(province: ProvinceID("28"))
         }
     }
 
     @Test func reportsOfflineWhenNoHostCanBeReached() async {
-        let network = HostScriptedNetwork(failures: [primary: .offline, legacy: .offline])
+        let network = HostScriptedNetwork(failures: [primary: .offline, fallback: .offline])
         await #expect(throws: DomainError.offline) {
-            try await MinistryRepository(network: network).currentPrices(province: ProvinceID("28"))
+            try await MinistryRepository(network: network, hosts: hosts).currentPrices(province: ProvinceID("28"))
         }
     }
 }

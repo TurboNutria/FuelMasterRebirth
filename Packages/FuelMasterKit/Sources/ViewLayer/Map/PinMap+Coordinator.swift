@@ -14,6 +14,7 @@ extension PinMap {
         var onTap: (StationPin) -> Void = { _ in }
         var onCameraMoveShown: (CameraMove) -> Void = { _ in }
 
+        private var heatmapOverlay: PriceHeatmapOverlay?
         private var pins: [StationPin] = []
         private var annotations: [String: PinAnnotation] = [:]
         private var highlightedID: StationID?
@@ -24,6 +25,13 @@ extension PinMap {
         private var environment = EnvironmentValues()
         private var images: [PinImageKey: PlatformImage] = [:]
         private let renderer = ImageRenderer(content: AnyView(EmptyView()))
+
+        func showHeatmap(_ heatmap: PriceHeatmapImage?, on mapView: MKMapView) {
+            guard heatmapOverlay?.heatmap.image !== heatmap?.image else { return }
+            if let heatmapOverlay { mapView.removeOverlay(heatmapOverlay) }
+            heatmapOverlay = heatmap.map(PriceHeatmapOverlay.init)
+            if let heatmapOverlay { mapView.addOverlay(heatmapOverlay, level: .aboveRoads) }
+        }
 
         // MARK: Pins
 
@@ -197,6 +205,11 @@ extension PinMap {
         }
 
         // MARK: MKMapViewDelegate
+
+        func mapView(_ mapView: MKMapView, rendererFor overlay: any MKOverlay) -> MKOverlayRenderer {
+            guard let heatmap = overlay as? PriceHeatmapOverlay else { return MKOverlayRenderer(overlay: overlay) }
+            return PriceHeatmapRenderer(overlay: heatmap)
+        }
 
         func mapView(_ mapView: MKMapView, viewFor annotation: any MKAnnotation) -> MKAnnotationView? {
             // Nil keeps MapKit's own view for the user's location.

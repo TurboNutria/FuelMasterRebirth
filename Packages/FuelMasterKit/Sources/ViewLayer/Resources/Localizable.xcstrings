@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "es",
   "strings" : {
+    "Gráfico" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chart"
+          }
+        }
+      }
+    },
     "¿Dónde buscamos?" : {
       "localizations" : {
         "en-GB" : {
@@ -17,6 +27,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Which fuel do you use?"
+          }
+        }
+      }
+    },
+    "%@ %@ respecto al último precio registrado" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ since the previous recorded price"
           }
         }
       }
@@ -497,6 +517,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Postcode %@"
+          }
+        }
+      }
+    },
+    "Calendario" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendar"
           }
         }
       }
@@ -988,6 +1018,16 @@
         }
       }
     },
+    "Historial de precios" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price history"
+          }
+        }
+      }
+    },
     "Horario: %@" : {
       "localizations" : {
         "en-GB" : {
@@ -1140,6 +1180,26 @@
         }
       }
     },
+    "Mapa de calor de precios" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price heatmap"
+          }
+        }
+      }
+    },
+    "Mapa de calor no disponible" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price heatmap unavailable"
+          }
+        }
+      }
+    },
     "Marca" : {
       "localizations" : {
         "en-GB" : {
@@ -1176,6 +1236,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Brand, town or postcode"
+          }
+        }
+      }
+    },
+    "Mes anterior" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous month"
+          }
+        }
+      }
+    },
+    "Mes siguiente" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next month"
           }
         }
       }
@@ -1411,6 +1491,26 @@
         }
       }
     },
+    "No hay precios registrados." : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No recorded prices."
+          }
+        }
+      }
+    },
+    "No hay suficientes gasolineras cercanas para el mapa de calor" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too few nearby stations for the heatmap"
+          }
+        }
+      }
+    },
     "No se pudieron cargar los precios" : {
       "localizations" : {
         "en-GB" : {
@@ -1502,12 +1602,32 @@
         }
       }
     },
+    "Precio medio local" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local average price"
+          }
+        }
+      }
+    },
     "Precios oficiales" : {
       "localizations" : {
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Official prices"
+          }
+        }
+      }
+    },
+    "Preparando mapa de calor…" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing price heatmap…"
           }
         }
       }
