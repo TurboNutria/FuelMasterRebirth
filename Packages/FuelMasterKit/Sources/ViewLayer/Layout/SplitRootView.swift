@@ -9,8 +9,8 @@ import ViewModelLayer
 /// regular-width screens (the open iPhone Duo, an iPad window in split screen) get two plain panes
 /// with the detail as a pane over the map's half: there, a 300 pt sidebar plus a 300 pt inspector
 /// don't fit, and UIKit's split-view solver ran out of memory and crashed (QA on the Duo,
-/// 2026-10-29). On a fold the panes meet at the hinge: side by side when it runs down the screen,
-/// stacked when the Duo is turned and it runs across.
+/// 2026-10-29). In portrait both panes span the available height, even when the hinge runs
+/// across the display.
 struct SplitRootView: View {
     /// Room for sidebar, inspector and some map (300 + 300 + 300).
     static let inspectorWidth: CGFloat = 900
@@ -18,11 +18,11 @@ struct SplitRootView: View {
     @Bindable var router: AppRouter
 
     @State private var fold: FoldLine?
-    @State private var width: CGFloat = 0
+    @State private var size: CGSize = .zero
 
     var body: some View {
         Group {
-            if let fold, fold.axis == .horizontal {
+            if let fold, fold.axis == .horizontal, size.width > size.height {
                 StackedPanes(router: router, fold: fold.frame)
             } else if usesTwoPanes {
                 CollapsiblePanes(router: router, panelWidth: panelWidth, detailInPane: true)
@@ -43,7 +43,7 @@ struct SplitRootView: View {
         // Read on the container, whose size the panes can't change (pinning the split view's
         // column to a measured width made it re-lay out forever).
         .background { FoldReader(fold: $fold) }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
     }
 
     /// The sidebar follows the same collapsed state as the plain panes.
@@ -54,11 +54,12 @@ struct SplitRootView: View {
 
     /// Before the first measurement the width is 0, which would pick the two panes for a frame;
     /// that's harmless, and it never starts a split view that can't fit.
-    private var usesTwoPanes: Bool { fold != nil || width < Self.inspectorWidth }
+    private var usesTwoPanes: Bool { fold != nil || size.width < Self.inspectorWidth }
 
-    /// At the hinge when there is one, otherwise half, and never narrower than the list needs.
+    /// Align to a vertical hinge. On a portrait Duo, share the narrower width evenly.
     private var panelWidth: CGFloat {
-        if let fold, fold.axis == .vertical { return fold.frame.minX }
-        return max(300, (width / 2).rounded())
+        let halfWidth = (size.width / 2).rounded()
+        if let fold { return fold.axis == .vertical ? fold.frame.minX : halfWidth }
+        return max(300, halfWidth)
     }
 }
