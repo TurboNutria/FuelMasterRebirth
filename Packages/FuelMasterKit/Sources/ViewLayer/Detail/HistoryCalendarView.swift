@@ -154,7 +154,7 @@ struct HistoryCalendarView: View {
         .foregroundStyle(ColorTokens.textPrimary)
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ColorTokens.cell, in: .rect(cornerRadius: 8))
+        .background(ColorTokens.pageCell, in: .rect(cornerRadius: 8))
         .accessibilityElement(children: .combine)
     }
 

@@ -43,7 +43,7 @@ public struct SearchScreen: View {
                 .padding(.bottom, 24)
             }
             .scrollDismissesKeyboard(.immediately)
-            .background(ColorTokens.background)
+            .screenBackdrop()
             #if os(iOS)
             // Hidden like the other tabs, so the title sits at the same height.
             .toolbarVisibility(.hidden, for: .navigationBar)
@@ -172,7 +172,7 @@ struct SearchField: View {
         }
         .padding(.horizontal, 14)
         .frame(minHeight: 44)
-        .background(ColorTokens.cell, in: .capsule)
+        .background(ColorTokens.pageCell, in: .capsule)
     }
 }
 

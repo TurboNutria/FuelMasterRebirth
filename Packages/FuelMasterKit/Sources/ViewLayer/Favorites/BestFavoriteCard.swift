@@ -42,6 +42,7 @@ struct BestFavoriteCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)
         .background(ColorTokens.sign, in: .rect(cornerRadius: 24))
+        .litSign()
         .accessibilityElement(children: .combine)
     }
 }

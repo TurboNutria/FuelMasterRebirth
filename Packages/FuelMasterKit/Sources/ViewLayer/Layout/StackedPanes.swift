@@ -30,7 +30,7 @@ struct StackedPanes: View {
                 .padding(.top, fold.height)
                 .frame(height: panelHeight)
                 .frame(height: router.isPanelCollapsed ? 0 : panelHeight, alignment: .top)
-                .clipped()
+                .clipShape(PaneClip(isOpen: !router.isPanelCollapsed))
                 .allowsHitTesting(!router.isPanelCollapsed)
                 .accessibilityHidden(router.isPanelCollapsed)
         }

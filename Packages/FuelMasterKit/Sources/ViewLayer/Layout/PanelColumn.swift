@@ -19,6 +19,6 @@ struct PanelColumn: View {
                 .padding(.bottom, 12)
             TabContent(tab: router.selectedTab)
         }
-        .background(ColorTokens.background)
+        .screenBackdrop()
     }
 }

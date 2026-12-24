@@ -55,7 +55,7 @@ public struct StationListScreen: View {
                 .padding(.horizontal, Metrics.screenMargin)
                 .padding(.bottom, 96)
             }
-            .background(ColorTokens.background)
+            .screenBackdrop()
             .refreshable { await viewModel.refresh(force: true) }
             .overlay(alignment: .bottom) {
                 StatusPillStack(isUpdating: isUpdating, showsOffline: viewModel.isOfflinePillVisible,

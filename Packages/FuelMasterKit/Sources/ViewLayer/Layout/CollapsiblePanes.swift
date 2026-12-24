@@ -22,7 +22,7 @@ struct CollapsiblePanes: View {
             PanelColumn(router: router)
                 .frame(width: panelWidth)
                 .frame(width: router.isPanelCollapsed ? 0 : panelWidth, alignment: .trailing)
-                .clipped()
+                .clipShape(PaneClip(isOpen: !router.isPanelCollapsed))
                 .allowsHitTesting(!router.isPanelCollapsed)
                 .accessibilityHidden(router.isPanelCollapsed)
                 .ignoresSafeArea(.container, edges: freeTopInset > 0 ? .top : [])

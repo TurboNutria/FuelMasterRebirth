@@ -12,7 +12,7 @@ struct SettingsList<Content: View>: View {
             // Rows size themselves (see `SettingsRow`), so spacer and title rows can be short.
             .environment(\.defaultMinListRowHeight, 0)
             .scrollContentBackground(.hidden)
-            .background(ColorTokens.background)
+            .screenBackdrop()
     }
 }
 

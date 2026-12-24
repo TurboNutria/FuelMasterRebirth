@@ -11,8 +11,12 @@ public enum ColorTokens {
     public static let background = Color(light: 0xF6F4EF, dark: 0x1C1B19)
     public static let surface = Color(light: 0xFFFFFF, dark: 0x262421)
     public static let cell = Color(light: 0xEDE9E1, dark: 0x33312D)
+    /// `cell` for controls that sit on the page. See-through, like the hairlines, so both follow a
+    /// shaded page; on `background` they come out at the canvas colours, #EDE9E1 / #33312D here and
+    /// #E4E0D7 / #35332F for the hairlines.
+    public static let pageCell = Color(light: 0x9C8663, 0.10, dark: 0xE4DAC7, 0.115, highLight: 0xEDE9E1, highDark: 0x33312D)
     // Increase Contrast: hairlines, outlines and secondary text a step further from the background.
-    public static let separator = Color(light: 0xE4E0D7, dark: 0x35332F, highLight: 0xC4BEB2, highDark: 0x5C5953)
+    public static let separator = Color(light: 0x604D27, 0.12, dark: 0xF5ECD8, 0.115, highLight: 0xC4BEB2, highDark: 0x5C5953)
     /// Outline of unselected filter chips.
     public static let chipBorder = Color(light: 0xCFC9BD, dark: 0x4D4A45, highLight: 0x8F897D, highDark: 0x7D7972)
     public static let textPrimary = Color(light: 0x1C1B19, dark: 0xF5F3EE, highLight: 0x000000, highDark: 0xFFFFFF)
@@ -25,9 +29,10 @@ public enum ColorTokens {
     /// Map pins and group circles: white on the light map, a graphite a step above the dark one.
     public static let pinSurface = Color(light: 0xFFFFFF, dark: 0x3B3935)
 
-    // The price sign: a dark panel in both modes (a step above the page in dark mode) with
-    // lit digits, as on the forecourt totem. Favoritos' cheapest and the detail's fuels.
-    public static let sign = Color(light: 0x1F1E1D, dark: 0x2B2926)
+    // The price sign: a dark panel in both modes (in dark mode darker than the page, which its own
+    // light brightens) with lit digits, as on the forecourt totem. Favoritos' cheapest and the
+    // detail's fuels.
+    public static let sign = Color(light: 0x1F1E1D, dark: 0x121110)
     public static let signText = Color(hex: 0xF4F2EC)
     /// Secondary text on the sign: 6:1 on it.
     public static let signSecondary = Color(hex: 0xADA99F)
@@ -148,19 +153,24 @@ extension Color {
 
     /// Light / dark pairs, with their Increase Contrast versions.
     init(light: UInt32, dark: UInt32, highLight: UInt32, highDark: UInt32) {
+        self.init(light: light, 1, dark: dark, 1, highLight: highLight, highDark: highDark)
+    }
+
+    /// The same with an opacity after the light and the dark one; Increase Contrast is always solid.
+    init(light: UInt32, _ lightOpacity: Double, dark: UInt32, _ darkOpacity: Double, highLight: UInt32, highDark: UInt32) {
         #if os(watchOS)
         // The watch is always dark and has no trait-based colours.
-        self.init(hex: dark)
+        self = Color(hex: dark).opacity(darkOpacity)
         #elseif canImport(UIKit)
         self.init(uiColor: UIColor { traits in
             let isDark = traits.userInterfaceStyle == .dark
             let isHigh = traits.accessibilityContrast == .high
             let hex = isHigh ? (isDark ? highDark : highLight) : (isDark ? dark : light)
             return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
-                           blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+                           blue: CGFloat(hex & 0xFF) / 255, alpha: isHigh ? 1 : isDark ? darkOpacity : lightOpacity)
         })
         #else
-        self.init(hex: light)
+        self = Color(hex: light).opacity(lightOpacity)
         #endif
     }
 

@@ -51,7 +51,7 @@ public struct RootView: View {
         let accent = AccentColors.colors(for: settings.accent)
         Group {
             if !models.settings.isLoaded {
-                ColorTokens.background.ignoresSafeArea()
+                Color.clear.screenBackdrop()
             } else if !settings.onboardingCompleted {
                 OnboardingScreen(viewModel: models.onboarding)
             } else {
@@ -82,6 +82,7 @@ public struct RootView: View {
         .onAppear { router.isPanelCollapsed = storedPanelCollapsed }
         .onChange(of: router.isPanelCollapsed) { _, collapsed in storedPanelCollapsed = collapsed }
         .task { await models.settings.start() }
+        .task { await BackdropStyle.prepare() }
     }
 
     /// A short landscape screen that's nearly square: the closed iPhone Duo held sideways

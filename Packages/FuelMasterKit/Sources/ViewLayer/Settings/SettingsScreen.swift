@@ -222,7 +222,7 @@ struct ProvincePicker: View {
         .listStyle(.plain)
         .environment(\.defaultMinListRowHeight, 0)
         .scrollContentBackground(.hidden)
-        .background(ColorTokens.background)
+        .screenBackdrop()
         .searchable(text: $filter)
         .navigationTitle(Text("Provincia", bundle: .module))
     }

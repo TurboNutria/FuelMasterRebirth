@@ -17,7 +17,7 @@ struct StationDetailScreen: View {
     var body: some View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(ColorTokens.background)
+            .screenBackdrop()
             .toolbar { toolbar }
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)

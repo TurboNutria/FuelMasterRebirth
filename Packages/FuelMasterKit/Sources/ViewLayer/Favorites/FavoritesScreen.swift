@@ -33,7 +33,7 @@ public struct FavoritesScreen: View {
             .environment(\.editMode, .constant(isEditing ? .active : .inactive))
             #endif
             .scrollContentBackground(.hidden)
-            .background(ColorTokens.background)
+            .screenBackdrop()
             .refreshable { await viewModel.refresh(force: true) }
             .overlay(alignment: .bottom) {
                 if case .updating = viewModel.state { UpdatingPill().padding(.bottom, 12) }

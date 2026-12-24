@@ -38,6 +38,7 @@ struct OtherPricesCard: View {
         }
         .padding(.vertical, 6)
         .background(ColorTokens.sign, in: .rect(cornerRadius: 22))
+        .litSign()
     }
 }
 

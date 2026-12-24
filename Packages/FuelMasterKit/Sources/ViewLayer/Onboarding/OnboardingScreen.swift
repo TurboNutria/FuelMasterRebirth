@@ -28,7 +28,7 @@ public struct OnboardingScreen: View {
             }
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(ColorTokens.background)
+            .screenBackdrop()
             .toolbar {
                 if viewModel.step != .welcome {
                     ToolbarItem(placement: .cancellationAction) {
