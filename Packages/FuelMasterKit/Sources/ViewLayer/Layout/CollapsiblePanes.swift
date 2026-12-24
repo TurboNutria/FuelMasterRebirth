@@ -45,6 +45,7 @@ struct CollapsiblePanes: View {
         .sheet(isPresented: detailSheetPresented) {
             // Always full height: at half height it showed little more than the name (QA 2026-11-11).
             NavigationStack { DetailPane(presentation: .sheet) }
+                .movesBackdrop()
                 .presentationDetents([.large])
         }
     }

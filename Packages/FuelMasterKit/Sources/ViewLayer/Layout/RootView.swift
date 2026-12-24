@@ -75,6 +75,7 @@ public struct RootView: View {
         .environment(models.search)
         .environment(models.settings)
         .environment(models.tent)
+        .movesBackdrop()
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .onChange(of: mode, initial: true) { _, newMode in
             router.layoutDidChange(to: newMode)

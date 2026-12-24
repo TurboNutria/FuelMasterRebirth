@@ -4,8 +4,9 @@ import ViewModelLayer
 
 extension View {
     /// The page's background, out to its edges. Shaded by the GPU: it's drawn once, then again only
-    /// while the page scrolls or the look changes. Inside a page that already has one (a screen in
-    /// the side panel) it draws its own piece of that page and moves the same light.
+    /// while the page scrolls, a touch moves it (see `movesBackdrop()`) or the look changes. Inside a
+    /// page that already has one (a screen in the side panel) it draws its own piece of that page and
+    /// moves the same light.
     ///
     /// Flat with Reduce Transparency or Increase Contrast; still with Reduce Motion or in Low Power Mode.
     func screenBackdrop() -> some View { modifier(ScreenBackdrop()) }
@@ -50,16 +51,22 @@ private struct Backdrop: View {
     let isPage: Bool
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.backdropTouch) private var touch
     @Environment(StationListViewModel.self) private var stationList: StationListViewModel?
 
     var body: some View {
-        GeometryReader { proxy in
-            let frame = proxy.frame(in: .global)
-            let page = isPage ? frame : light.page ?? frame
-            if let shader = style.shader(page: page.offsetBy(dx: -frame.minX, dy: -frame.minY),
-                                         scroll: light.scroll, isDark: colorScheme == .dark,
-                                         sign: light.sign?.offsetBy(dx: -frame.minX, dy: -frame.minY), land: land) {
-                Rectangle().fill(shader)
+        let land = land
+        TimelineView(.animation(paused: !(touch?.isMoving ?? false))) { timeline in
+            let pose = touch?.motion.pose(at: timeline.date.timeIntervalSinceReferenceDate) ?? TouchMotion.Pose()
+            GeometryReader { proxy in
+                let frame = proxy.frame(in: .global)
+                let page = isPage ? frame : light.page ?? frame
+                if let shader = style.shader(page: page.offsetBy(dx: -frame.minX, dy: -frame.minY),
+                                             scroll: light.scroll, isDark: colorScheme == .dark,
+                                             sign: light.sign?.offsetBy(dx: -frame.minX, dy: -frame.minY),
+                                             touch: pose.offsetBy(dx: -frame.minX, dy: -frame.minY), land: land) {
+                    Rectangle().fill(shader)
+                }
             }
         }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in

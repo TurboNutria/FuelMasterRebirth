@@ -82,6 +82,8 @@ private struct StationContextMenu: ViewModifier {
     let onOpen: () -> Void
 
     @Environment(\.self) private var environment
+    /// A finger is on the row.
+    @State private var isPressed = false
 
     func body(content: Content) -> some View {
         #if os(iOS)
@@ -89,10 +91,12 @@ private struct StationContextMenu: ViewModifier {
         // UIKit's, on a clear view over the row (behind it, the row's button took the long press
         // as a tap); the row itself stays SwiftUI and keeps its VoiceOver element. The peek gets
         // this environment (format, accent, price scale).
-        content.overlay {
-            PeekAndPop(preview: AnyView(StationPeek(summary: summary, hours: hours).environment(\.self, environment)),
-                       actions: actions)
-        }
+        content
+            .opacity(isPressed ? 0.5 : 1)
+            .overlay {
+                PeekAndPop(preview: AnyView(StationPeek(summary: summary, hours: hours).environment(\.self, environment)),
+                           actions: actions, isPressed: $isPressed)
+            }
         #else
         content.contextMenu {
             Button(action: onToggleFavorite) { favoriteLabel }
@@ -135,22 +139,16 @@ private struct StationContextMenu: ViewModifier {
 
 #if os(iOS)
 /// The clear view over a row takes its touches, so the row's button never shows its pressed
-/// state. This view veils the row in the page colour at half strength while a finger is on it,
-/// which looks like the plain button style's dimming. It's UIKit rather than SwiftUI state so the
-/// lift's snapshot can drop the veil at once. The scroll view delays the touch a moment and
-/// cancels it once the list scrolls, so rows don't flash while scrolling past.
+/// state. This view says when a finger is on it, and the row dims as the plain button style would.
+/// Only the row: the page behind lights up under the finger, and a veil over both hid that. The
+/// scroll view delays the touch a moment and cancels it once the list scrolls, so rows don't flash
+/// while scrolling past.
 private final class PressTrackingView: UIView {
-    var isPressed = false {
+    var onPress: ((Bool) -> Void)?
+
+    private(set) var isPressed = false {
         didSet {
-            guard isPressed != oldValue else { return }
-            let veil = UIColor(ColorTokens.background).resolvedColor(with: traitCollection).withAlphaComponent(0.5)
-            if isPressed {
-                backgroundColor = veil
-            } else {
-                UIView.animate(withDuration: 0.2, delay: 0, options: [.allowUserInteraction, .beginFromCurrentState]) {
-                    self.backgroundColor = .clear
-                }
-            }
+            if isPressed != oldValue { onPress?(isPressed) }
         }
     }
 
@@ -175,6 +173,11 @@ private final class PressTrackingView: UIView {
         super.touchesCancelled(touches, with: event)
         isPressed = false
     }
+
+    /// Stops showing the row as pressed, at once, though the finger is still on it.
+    func letGo() {
+        UIView.performWithoutAnimation { isPressed = false }
+    }
 }
 
 struct PeekAndPopActions {
@@ -191,11 +194,13 @@ struct PeekAndPopActions {
 private struct PeekAndPop: UIViewRepresentable {
     let preview: AnyView
     let actions: PeekAndPopActions
+    @Binding var isPressed: Bool
 
     func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
 
     func makeUIView(context: Context) -> UIView {
         let view = PressTrackingView()
+        view.onPress = { [coordinator = context.coordinator] in coordinator.press($0) }
         view.isAccessibilityElement = false
         view.accessibilityElementsHidden = true
         view.addInteraction(UIContextMenuInteraction(delegate: context.coordinator))
@@ -222,6 +227,12 @@ private struct PeekAndPop: UIViewRepresentable {
         }
 
         @objc func tapped() { parent.actions.onOpen() }
+
+        func press(_ isPressed: Bool) {
+            // Dims at once; comes back gently, unless the lift is waiting to take its picture.
+            let isGentle = !isPressed && UIView.areAnimationsEnabled
+            withAnimation(isGentle ? .easeOut(duration: 0.2) : nil) { parent.isPressed = isPressed }
+        }
 
         func contextMenuInteraction(_ interaction: UIContextMenuInteraction,
                                     configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
@@ -261,14 +272,9 @@ private struct PeekAndPop: UIViewRepresentable {
         /// The row as drawn, with a little room each side, on the page colour with rounded corners.
         private func snapshotPreview(of view: UIView) -> UITargetedPreview? {
             guard let window = view.window else { return nil }
-            // The finger is still down, so drop the pressed veil first and let the snapshot wait
-            // for that change.
-            let wasPressed = (view as? PressTrackingView)?.isPressed ?? false
-            if let tracking = view as? PressTrackingView {
-                tracking.isPressed = false
-                tracking.layer.removeAllAnimations()
-                tracking.backgroundColor = .clear
-            }
+            // The finger is still down, so undim the row first and let the snapshot wait for that.
+            let tracking = view as? PressTrackingView, wasPressed = tracking?.isPressed ?? false
+            tracking?.letGo()
             let frame = view.convert(view.bounds, to: window).insetBy(dx: -12, dy: 0)
             guard let snapshot = window.resizableSnapshotView(from: frame, afterScreenUpdates: wasPressed,
                                                               withCapInsets: .zero) else { return nil }
