@@ -87,35 +87,24 @@ struct OnboardingHeading: View {
     }
 }
 
-/// The accent button at the bottom of each step.
+/// The main button at the bottom of each step, in tinted glass like "Cómo llegar".
 struct OnboardingButton: View {
     let title: Text
     let action: () -> Void
 
-    var body: some View {
-        Button(action: action) { title }
-            .buttonStyle(OnboardingButtonStyle())
-    }
-}
-
-/// A flat accent capsule. Not `.borderedProminent`: on iOS 26 that adds a glass rim and a
-/// shadow, and this button sits on the page rather than over the map.
-struct OnboardingButtonStyle: ButtonStyle {
     @Environment(\.accentColors) private var accent
 
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.body.weight(.semibold))
-            .foregroundStyle(accent.onFill)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .background(accent.fill, in: .capsule)
-            .contentShape(.capsule)
-            .opacity(configuration.isPressed ? 0.8 : 1)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+    var body: some View {
+        Button(action: action) {
+            title
+                .font(.body.weight(.semibold))
+                .foregroundStyle(accent.onFill)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, minHeight: 38)
+        }
+        .buttonStyle(.glassProminent)
+        .tint(accent.fill)
+        .accessibilityIdentifier("mainButton")
     }
 }
 

@@ -25,7 +25,7 @@ public struct SearchScreen: View {
     /// bar, which every tab hides so titles line up, so it never showed in the tabs layout; in a
     /// panel it left an empty bar and, on iPhone, a field cut off at the bottom (QA 2026-11-11, 2026-11-20).
     private var prompt: Text {
-        // The system's own colour for a prompt is 1.6:1 on the glass.
+        // The system's own colour for a prompt is under 2:1 on the glass.
         Text("Marca, localidad o C. P.", bundle: .module).foregroundStyle(ColorTokens.textSecondary)
     }
 

@@ -2,7 +2,7 @@ import DesignTokens
 import SwiftUI
 
 /// Tinted text for an action on the page (an empty state's "Ver todas"), at least 44 pt tall.
-/// Glass is for controls floating over the map.
+/// Glass is for controls that float over something that moves, and for a page's one main button.
 public struct PlainAccentButtonStyle: ButtonStyle {
     @Environment(\.accentColors) private var accent
 
@@ -18,7 +18,7 @@ public struct PlainAccentButtonStyle: ButtonStyle {
     }
 }
 
-/// Round glass icon button for map controls ("Centrar en mi ubicación", Compartir).
+/// Round glass icon button for a control on its own over the map ("Ocultar lista").
 /// The label is required: these buttons have no visible text.
 public struct GlassIconButton: View {
     let systemImage: String
@@ -52,7 +52,7 @@ public struct GlassIconButton: View {
     }
 }
 
-/// A menu that sits on the page, not over content: tinted text, no capsule.
+/// A menu without glass of its own: on the page, in a panel, or on a piece of the bar's.
 struct PlainAccentMenu: ViewModifier {
     @Environment(\.accentColors) private var accent
 

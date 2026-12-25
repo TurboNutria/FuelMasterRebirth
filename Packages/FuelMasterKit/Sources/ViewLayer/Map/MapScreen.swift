@@ -82,36 +82,30 @@ public struct MapScreen: View {
         // Spacing 0: they stay separate shapes rather than melting into each other.
         GlassEffectContainer(spacing: 0) {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .center, spacing: 8) {
-                    Group {
-                        if !router.layoutMode.hasMapTab { panelButton }
-                        if router.showsMapMenus {
-                            MapFuelMenu(product: viewModel.product, products: viewModel.offeredProducts) { product in
-                                Task { await viewModel.select(product) }
+                HStack(alignment: .top, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 8) {
+                            if !router.layoutMode.hasMapTab { panelButton }
+                            if router.showsMapMenus {
+                                MapFuelMenu(product: viewModel.product, products: viewModel.offeredProducts) { product in
+                                    Task { await viewModel.select(product) }
+                                }
+                                MapLevelMenu(selection: $viewModel.levelFilter)
+                            } else {
+                                // A filter set before the list came back still applies, so it stays visible.
+                                if viewModel.levelFilter != .all { MapLevelMenu(selection: $viewModel.levelFilter) }
+                                // With the list beside the map its fuel and filters are already on screen,
+                                // so the pill takes their place instead of floating below.
+                                statusPill
                             }
-                            MapLevelMenu(selection: $viewModel.levelFilter)
-                        } else {
-                            // A filter set before the list came back still applies, so it stays visible.
-                            if viewModel.levelFilter != .all { MapLevelMenu(selection: $viewModel.levelFilter) }
-                            // With the list beside the map its fuel and filters are already on screen,
-                            // so the pill takes their place instead of floating below.
-                            statusPill
                         }
+                        if router.showsMapMenus { statusPill }
                     }
                     .offset(y: -leftControlsLift)
-                    Spacer(minLength: 8)
-                    GlassIconButton(systemImage: "location.fill", label: Text("Centrar en mi ubicación", bundle: .module)) {
-                        Task { await viewModel.centerOnUser() }
-                    }
-                }
-                HStack(alignment: .top, spacing: 8) {
-                    if router.showsMapMenus { statusPill.offset(y: -leftControlsLift) }
                     Spacer(minLength: 0)
-                    GlassIconButton(systemImage: viewModel.showsPriceHeatmap ? "square.3.layers.3d.top.filled" : "square.3.layers.3d",
-                                    label: Text("Mapa de calor de precios", bundle: .module)) {
-                        viewModel.showsPriceHeatmap.toggle()
-                    }
-                    .accessibilityAddTraits(viewModel.showsPriceHeatmap ? .isSelected : [])
+                    MapButtons(showsHeatmap: viewModel.showsPriceHeatmap,
+                               onCenter: { Task { await viewModel.centerOnUser() } },
+                               onToggleHeatmap: { viewModel.showsPriceHeatmap.toggle() })
                 }
                 if viewModel.showsPriceHeatmap, !viewModel.isZoomedOut {
                     PriceHeatmapLegend(result: heatmap, pricesUnavailable: pricesUnavailable)
@@ -124,7 +118,7 @@ public struct MapScreen: View {
     }
 
     /// How far the left-hand controls rise into free space, ending 16 pt from the top like the
-    /// panel's tab switcher. The location button stays below the status corner.
+    /// panel's tab switcher. The map's buttons stay below the status corner.
     private var leftControlsLift: CGFloat {
         freeTopInset > 0 ? max(0, freeTopInset - 8) : 0
     }
