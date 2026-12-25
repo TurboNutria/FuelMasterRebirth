@@ -214,13 +214,14 @@ extension View {
     }
 }
 
-/// The hairline between rows in Gasolineras and Buscar: one device pixel.
+/// The hairline between rows, on the page and on signs: one device pixel.
 struct RowSeparator: View {
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.isOnSign) private var isOnSign
 
     var body: some View {
         Rectangle()
-            .fill(ColorTokens.separator)
+            .fill(isOnSign ? ColorTokens.signSeparator : ColorTokens.separator)
             .frame(height: 1 / displayScale)
     }
 }

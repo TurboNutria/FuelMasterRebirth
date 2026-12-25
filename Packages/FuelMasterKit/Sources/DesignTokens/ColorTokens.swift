@@ -30,17 +30,20 @@ public enum ColorTokens {
     public static let pinSurface = Color(light: 0xFFFFFF, dark: 0x3B3935)
 
     // The price sign: a dark panel in both modes (in dark mode darker than the page, which its own
-    // light brightens) with lit digits, as on the forecourt totem. Favoritos' cheapest and the
-    // detail's fuels.
+    // light brightens) with lit digits, as on the forecourt totem. Everything on it uses only these
+    // colours (see `isOnSign`), never the accent, which is too dark there in light mode.
     public static let sign = Color(light: 0x1F1E1D, dark: 0x121110)
     public static let signText = Color(hex: 0xF4F2EC)
     /// Secondary text on the sign: 6:1 on it.
     public static let signSecondary = Color(hex: 0xADA99F)
     /// The selected row on the sign.
     public static let signRow = Color(light: 0x2F2D2A, dark: 0x3A3834)
-    /// Lit digits: amber for prices, green for the cheapest.
+    /// Lit digits: every price.
     public static let signAmber = Color(hex: 0xFFB547)
+    /// Below the average or down since yesterday, and the other way round.
     public static let signGreen = Color(hex: 0x9DF945)
+    public static let signRed = Color(hex: 0xFF7B70)
+    public static let signSeparator = Color(light: 0xFFF5E1, 0.16, dark: 0xFFF5E1, 0.16, highLight: 0x5C5953, highDark: 0x5C5953)
 }
 
 /// Accent presets: fill, label on the fill, and the tint used for text and icons on light surfaces.

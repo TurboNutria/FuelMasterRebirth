@@ -9,6 +9,8 @@ import ViewModelLayer
 public struct HoursLabel: View {
     let summary: HoursSummary
 
+    @Environment(\.isOnSign) private var isOnSign
+
     public init(_ summary: HoursSummary) {
         self.summary = summary
     }
@@ -21,9 +23,14 @@ public struct HoursLabel: View {
             Text(visibleText).monospacedDigit()
         }
         .fontWeight(isClosed ? .medium : .regular)
-        .foregroundStyle(isClosed ? ColorTokens.textPrimary : ColorTokens.textSecondary)
+        .foregroundStyle(color)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spokenText)
+    }
+
+    private var color: Color {
+        if isClosed { return isOnSign ? ColorTokens.signText : ColorTokens.textPrimary }
+        return isOnSign ? ColorTokens.signSecondary : ColorTokens.textSecondary
     }
 
     private var isClosed: Bool {
