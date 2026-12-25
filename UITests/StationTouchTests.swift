@@ -17,6 +17,15 @@ final class StationTouchTests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["directions"].firstMatch.waitForExistence(timeout: 5))
     }
 
+    /// The cheapest favourite has no row of its own, so its sign is what's swiped away.
+    func testSwipingAFavouritesSignOffersToRemoveIt() {
+        let app = launch(["-FMInitialTab", "favorites", "-FMSeedFavorites", "3213,2909"])
+        let sign = app.buttons["sign"].firstMatch
+        XCTAssertTrue(sign.waitForExistence(timeout: 30), "No sign in Favoritos")
+        sign.swipeLeft()
+        XCTAssertTrue(app.buttons["Quitar"].waitForExistence(timeout: 5))
+    }
+
     private func checkHolding(_ identifier: String) {
         let app = openList()
         app.buttons[identifier].firstMatch.press(forDuration: 1)

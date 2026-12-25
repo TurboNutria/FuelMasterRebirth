@@ -4,8 +4,8 @@ import SwiftUI
 import ViewModelLayer
 
 /// Favoritos' rows for each screen state, inside its list: the spinner, the empty state, the
-/// cheapest on its sign and the other stations (swipe to remove, drag to reorder in Editar) with the
-/// iCloud note, or the failure.
+/// cheapest on its sign and the other stations (swipe either to remove it, drag to reorder in Editar)
+/// with the iCloud note, or the failure.
 struct FavoritesListContent: View {
     let viewModel: FavoritesViewModel
     let isEditing: Bool
@@ -43,6 +43,7 @@ struct FavoritesListContent: View {
                     .listRowInsets(EdgeInsets(top: 0, leading: Metrics.signMargin, bottom: 12, trailing: Metrics.signMargin))
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
+                    .swipeActions { removeButton(row.id) }
             }
             ForEach(rows) { row in
                 FavoriteRowView(row: row, product: viewModel.product) { open(row.id) }
@@ -56,11 +57,7 @@ struct FavoritesListContent: View {
                     .listRowSeparatorTint(ColorTokens.separator)
                     .listRowSeparator(row.id == rows.first?.id ? .hidden : .visible, edges: .top)
                     .listRowSeparator(row.id == rows.last?.id ? .hidden : .visible, edges: .bottom)
-                    .swipeActions {
-                        Button(role: .destructive) { remove(row.id) } label: {
-                            Label { Text("Quitar", bundle: .module) } icon: { Image(systemName: "star.slash") }
-                        }
-                    }
+                    .swipeActions { removeButton(row.id) }
             }
             // Only while editing are the positions here the repository's.
             .onMove(perform: isEditing ? { move($0, $1) } : nil)
@@ -72,6 +69,12 @@ struct FavoritesListContent: View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, 6)
             }
+        }
+    }
+
+    private func removeButton(_ station: StationID) -> some View {
+        Button(role: .destructive) { remove(station) } label: {
+            Label { Text("Quitar", bundle: .module) } icon: { Image(systemName: "star.slash") }
         }
     }
 
