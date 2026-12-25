@@ -8,7 +8,8 @@ extension Fixtures {
     static let sol = Coordinate(latitude: 40.4169, longitude: -3.7035)
 
     static func station(_ id: String, diesel: String?, metersNorth: Double = 500,
-                        hours: OpeningHours = OpeningHours(rawText: "L-D: 24H", schedule: .alwaysOpen)) -> Station {
+                        hours: OpeningHours = OpeningHours(rawText: "L-D: 24H", schedule: .alwaysOpen),
+                        province: String = "28") -> Station {
         var prices: [Product: Price] = [:]
         if let diesel { prices[.diesel] = Price(amount: Decimal(string: diesel)!, product: .diesel) }
         prices[.petrol95E5] = Price(amount: Decimal(string: "1.700")!, product: .petrol95E5)
@@ -17,7 +18,7 @@ extension Fixtures {
             id: StationID(id), name: "Station \(id)",
             address: Address(street: "C/ Test, \(id)", postcode: "28001", locality: "Madrid", municipality: "Madrid", province: "Madrid"),
             coordinate: coordinate, roadSide: .notApplicable, hours: hours,
-            provinceID: ProvinceID("28"), municipalityID: MunicipalityID("4354"), prices: prices
+            provinceID: ProvinceID(province), municipalityID: MunicipalityID("4354"), prices: prices
         )
     }
 
