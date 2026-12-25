@@ -63,6 +63,7 @@ struct PriceBoard: View {
             StationRow(row.summary, hours: row.hours, showsPrice: false, logoSize: 26)
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("station")
         .stationRowActions(row.summary.station, isFavorite: row.summary.isFavorite) {
             onToggleFavorite(row.summary)
         }

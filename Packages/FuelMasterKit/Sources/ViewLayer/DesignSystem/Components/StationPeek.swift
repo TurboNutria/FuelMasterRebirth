@@ -20,7 +20,8 @@ enum StationShare {
     }
 }
 
-/// The peek of a row held down: the detail's header and its price, from what the row already has.
+/// The peek of a station held down: its page in small, with the header on the shaded page and the
+/// price on a sign, from what the row already has.
 struct StationPeek: View {
     let summary: StationSummary
     let hours: HoursSummary
@@ -28,7 +29,7 @@ struct StationPeek: View {
     @Environment(\.displayFormat) private var format
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 12) {
                     if let brand = summary.station.brand {
@@ -50,11 +51,24 @@ struct StationPeek: View {
                 .foregroundStyle(ColorTokens.textSecondary)
             }
             .font(.subheadline)
-            PriceHeadline(price: summary.price, level: summary.level)
+            VStack(alignment: .leading, spacing: 8) {
+                FuelTag(product: summary.price.product)
+                SignPrice(summary.price, level: summary.level, size: 64) {}
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: StationSpeech.price(summary.price, level: summary.level, belowAverage: nil,
+                                                                   format: format)))
+            .signPadding()
+            .signPanel()
+            .padding(.horizontal, Metrics.signMargin - Metrics.screenMargin)
         }
-        .padding(20)
+        .padding(.horizontal, Metrics.screenMargin)
+        .padding(.top, 20)
+        .padding(.bottom, Metrics.signMargin)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ColorTokens.background)
+        // As tall as it was measured: a hair less room, from rounding, cut a two-line address to one.
+        .fixedSize(horizontal: false, vertical: true)
+        .screenBackdrop()
     }
 
     private var addressLine: String {
@@ -63,13 +77,28 @@ struct StationPeek: View {
     }
 }
 
+/// What rises under the finger when a station is held: how much room it takes at the sides, its
+/// corners, and the colour it stands on.
+struct Lift {
+    let sideRoom: CGFloat
+    let cornerRadius: CGFloat
+    let color: Color
+
+    static let row = Lift(sideRoom: 12, cornerRadius: 16, color: ColorTokens.background)
+    /// A whole sign, corners and all.
+    static let sign = Lift(sideRoom: 0, cornerRadius: Metrics.signCorners, color: ColorTokens.sign)
+    /// One of the stations on a sign that several share.
+    static let onSign = Lift(sideRoom: 12, cornerRadius: 16, color: ColorTokens.sign)
+}
+
 extension View {
     /// Holding a row shows its peek with Añadir a / Quitar de favoritos and Compartir; tapping the
     /// peek opens the detail ("pop"). Apply it after the row's other modifiers but before List row
-    /// modifiers: on iOS the row moves into a UIKit view that carries the menu.
-    func stationContextMenu(_ summary: StationSummary, hours: HoursSummary, isFavorite: Bool,
+    /// modifiers: on iOS the row moves into a UIKit view that carries the menu. On a sign it goes on
+    /// the padded content, before `signPanel()`: pressing then dims what's written and not the panel.
+    func stationContextMenu(_ summary: StationSummary, hours: HoursSummary, isFavorite: Bool, lift: Lift = .row,
                             onToggleFavorite: @escaping () -> Void, onOpen: @escaping () -> Void) -> some View {
-        modifier(StationContextMenu(summary: summary, hours: hours, isFavorite: isFavorite,
+        modifier(StationContextMenu(summary: summary, hours: hours, isFavorite: isFavorite, lift: lift,
                                     onToggleFavorite: onToggleFavorite, onOpen: onOpen))
     }
 }
@@ -78,6 +107,7 @@ private struct StationContextMenu: ViewModifier {
     let summary: StationSummary
     let hours: HoursSummary
     let isFavorite: Bool
+    let lift: Lift
     let onToggleFavorite: () -> Void
     let onOpen: () -> Void
 
@@ -90,12 +120,17 @@ private struct StationContextMenu: ViewModifier {
         // SwiftUI's own context menu has no way to act on a tap on its preview, so the menu is
         // UIKit's, on a clear view over the row (behind it, the row's button took the long press
         // as a tap); the row itself stays SwiftUI and keeps its VoiceOver element. The peek gets
-        // this environment (format, accent, price scale).
+        // this environment (format, accent, price scale), but it's a page of its own: with the row's
+        // light it would draw a piece of the page behind it.
         content
             .opacity(isPressed ? 0.5 : 1)
             .overlay {
-                PeekAndPop(preview: AnyView(StationPeek(summary: summary, hours: hours).environment(\.self, environment)),
-                           actions: actions, isPressed: $isPressed)
+                PeekAndPop(preview: AnyView(StationPeek(summary: summary, hours: hours)
+                                                .environment(\.backdropLight, nil)
+                                                .environment(\.backdropTouch, nil)
+                                                .environment(\.isOnSign, false)
+                                                .environment(\.self, environment)),
+                           actions: actions, lift: lift, isPressed: $isPressed)
             }
         #else
         content.contextMenu {
@@ -194,6 +229,7 @@ struct PeekAndPopActions {
 private struct PeekAndPop: UIViewRepresentable {
     let preview: AnyView
     let actions: PeekAndPopActions
+    let lift: Lift
     @Binding var isPressed: Bool
 
     func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
@@ -219,8 +255,6 @@ private struct PeekAndPop: UIViewRepresentable {
 
     @MainActor final class Coordinator: NSObject, UIContextMenuInteractionDelegate {
         var parent: PeekAndPop
-        /// The lift, kept so the menu settles back onto the same picture.
-        private var lifted: UITargetedPreview?
 
         init(parent: PeekAndPop) {
             self.parent = parent
@@ -258,29 +292,33 @@ private struct PeekAndPop: UIViewRepresentable {
         func contextMenuInteraction(_ interaction: UIContextMenuInteraction,
                                     configuration: UIContextMenuConfiguration,
                                     highlightPreviewForItemWithIdentifier identifier: any NSCopying) -> UITargetedPreview? {
-            lifted = interaction.view.flatMap(snapshotPreview)
-            return lifted
+            interaction.view.flatMap(snapshotPreview)
         }
 
+        /// The menu settles back onto a new picture: in the one that rose, the page was lit by the finger.
         func contextMenuInteraction(_ interaction: UIContextMenuInteraction,
                                     configuration: UIContextMenuConfiguration,
                                     dismissalPreviewForItemWithIdentifier identifier: any NSCopying) -> UITargetedPreview? {
-            defer { lifted = nil }
-            return lifted
+            interaction.view.flatMap(snapshotPreview)
         }
 
-        /// The row as drawn, with a little room each side, on the page colour with rounded corners.
+        /// The row as drawn, with the room, corners and colour of its lift.
         private func snapshotPreview(of view: UIView) -> UITargetedPreview? {
             guard let window = view.window else { return nil }
+            // What's behind the menu, which is in the window too by the time the row settles back.
+            var screen = view
+            while let parent = screen.superview, parent !== window { screen = parent }
             // The finger is still down, so undim the row first and let the snapshot wait for that.
             let tracking = view as? PressTrackingView, wasPressed = tracking?.isPressed ?? false
             tracking?.letGo()
-            let frame = view.convert(view.bounds, to: window).insetBy(dx: -12, dy: 0)
-            guard let snapshot = window.resizableSnapshotView(from: frame, afterScreenUpdates: wasPressed,
+            let lift = parent.lift
+            let frame = view.convert(view.bounds, to: screen).insetBy(dx: -lift.sideRoom, dy: 0)
+            guard let snapshot = screen.resizableSnapshotView(from: frame, afterScreenUpdates: wasPressed,
                                                               withCapInsets: .zero) else { return nil }
             let parameters = UIPreviewParameters()
-            parameters.backgroundColor = UIColor(ColorTokens.background)
-            parameters.visiblePath = UIBezierPath(roundedRect: CGRect(origin: .zero, size: frame.size), cornerRadius: 16)
+            parameters.backgroundColor = UIColor(lift.color)
+            parameters.visiblePath = UIBezierPath(roundedRect: CGRect(origin: .zero, size: frame.size),
+                                                  cornerRadius: lift.cornerRadius)
             let target = UIPreviewTarget(container: view, center: CGPoint(x: view.bounds.midX, y: view.bounds.midY))
             return UITargetedPreview(view: snapshot, parameters: parameters, target: target)
         }

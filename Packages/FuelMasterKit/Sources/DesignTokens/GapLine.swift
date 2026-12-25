@@ -31,7 +31,7 @@ public struct GapLine: View {
     }
 
     /// The words without the arrow, which is also how VoiceOver reads them.
-    public static func text(_ belowAverage: Decimal, format: DisplayFormat) -> String {
+    public nonisolated static func text(_ belowAverage: Decimal, format: DisplayFormat) -> String {
         let amount = format.price(abs(belowAverage))
         if belowAverage > 0 { return String(localized: "\(amount) bajo la media", bundle: .module) }
         if belowAverage < 0 { return String(localized: "\(amount) sobre la media", bundle: .module) }

@@ -18,6 +18,7 @@ struct StationCard: View {
                     StationRow(row.summary, hours: row.hours)
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("station")
                 .stationRowActions(row.summary.station, isFavorite: row.summary.isFavorite) {
                     onToggleFavorite(row.summary)
                 }

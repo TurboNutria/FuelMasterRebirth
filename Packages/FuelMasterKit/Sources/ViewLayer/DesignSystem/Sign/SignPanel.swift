@@ -14,15 +14,13 @@ extension View {
 }
 
 private struct SignPanel: ViewModifier {
-    static let corners: CGFloat = 30
-
     func body(content: Content) -> some View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .environment(\.isOnSign, true)
-            .background(ColorTokens.sign, in: .rect(cornerRadius: Self.corners))
+            .background(ColorTokens.sign, in: .rect(cornerRadius: Metrics.signCorners))
             .overlay {
-                RoundedRectangle(cornerRadius: Self.corners)
+                RoundedRectangle(cornerRadius: Metrics.signCorners)
                     .strokeBorder(.white.opacity(0.10), lineWidth: 0.75)
                     .allowsHitTesting(false)
             }
