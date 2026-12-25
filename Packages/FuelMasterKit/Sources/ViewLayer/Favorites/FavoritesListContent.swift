@@ -4,9 +4,11 @@ import SwiftUI
 import ViewModelLayer
 
 /// Favoritos' rows for each screen state, inside its list: the spinner, the empty state, the
-/// stations (swipe to remove, drag to reorder in Editar) with the iCloud note, or the failure.
+/// cheapest on its sign and the other stations (swipe to remove, drag to reorder in Editar) with the
+/// iCloud note, or the failure.
 struct FavoritesListContent: View {
     let viewModel: FavoritesViewModel
+    let isEditing: Bool
 
     @Environment(AppRouter.self) private var router
 
@@ -25,38 +27,51 @@ struct FavoritesListContent: View {
                 .padding(.top, 40)
                 .listRowBackground(Color.clear)
         case .content(let content), .updating(let content), .offline(let content, _):
-            Section {
-                ForEach(content.rows) { row in
-                    FavoriteRowView(row: row, product: viewModel.product) { open(row.id) }
-                        .modifier(FavoriteRowActions(station: row.item.station) { remove(row.id) })
-                        .modifier(FavoriteContextMenu(row: row, onRemove: { remove(row.id) }, onOpen: { open(row.id) }))
-                        // Hairlines end where the chips end, as in Gasolineras.
-                        .alignmentGuide(.listRowSeparatorTrailing) { $0[.trailing] }
-                        .listRowInsets(EdgeInsets(top: 0, leading: Metrics.screenMargin,
-                                                  bottom: 0, trailing: Metrics.screenMargin))
-                        .listRowBackground(Color.clear)
-                        .listRowSeparatorTint(ColorTokens.separator)
-                        .listRowSeparator(row.id == content.rows.first?.id ? .hidden : .visible, edges: .top)
-                        .listRowSeparator(row.id == content.rows.last?.id ? .hidden : .visible, edges: .bottom)
-                        .swipeActions {
-                            Button(role: .destructive) { remove(row.id) } label: {
-                                Label { Text("Quitar", bundle: .module) } icon: { Image(systemName: "star.slash") }
-                            }
-                        }
-                }
-                .onMove(perform: move)
-            } footer: {
-                if let iCloudProblem {
-                    Text(iCloudProblem)
-                        .font(.caption)
-                        .foregroundStyle(ColorTokens.textSecondary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 6)
-                }
-            }
+            stations(content)
         case .failed(let error):
             FailedListView(error: error, onRetry: retry)
                 .listRowBackground(Color.clear)
+        }
+    }
+
+    @ViewBuilder
+    private func stations(_ content: FavoritesContent) -> some View {
+        let rows = content.visibleRows(isEditing: isEditing)
+        Section {
+            if let best = content.best, let row = content.bestRow {
+                FavoriteSign(best: best, row: row, onOpen: { open(row.id) }, onRemove: { remove(row.id) })
+                    .listRowInsets(EdgeInsets(top: 0, leading: Metrics.signMargin, bottom: 12, trailing: Metrics.signMargin))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            }
+            ForEach(rows) { row in
+                FavoriteRowView(row: row, product: viewModel.product) { open(row.id) }
+                    .modifier(FavoriteRowActions(station: row.item.station) { remove(row.id) })
+                    .modifier(FavoriteContextMenu(row: row, onRemove: { remove(row.id) }, onOpen: { open(row.id) }))
+                    // Hairlines end where the chips end, as in Gasolineras.
+                    .alignmentGuide(.listRowSeparatorTrailing) { $0[.trailing] }
+                    .listRowInsets(EdgeInsets(top: 0, leading: Metrics.screenMargin,
+                                              bottom: 0, trailing: Metrics.screenMargin))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparatorTint(ColorTokens.separator)
+                    .listRowSeparator(row.id == rows.first?.id ? .hidden : .visible, edges: .top)
+                    .listRowSeparator(row.id == rows.last?.id ? .hidden : .visible, edges: .bottom)
+                    .swipeActions {
+                        Button(role: .destructive) { remove(row.id) } label: {
+                            Label { Text("Quitar", bundle: .module) } icon: { Image(systemName: "star.slash") }
+                        }
+                    }
+            }
+            // Only while editing are the positions here the repository's.
+            .onMove(perform: isEditing ? { move($0, $1) } : nil)
+        } footer: {
+            if let iCloudProblem {
+                Text(iCloudProblem)
+                    .font(.caption)
+                    .foregroundStyle(ColorTokens.textSecondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 6)
+            }
         }
     }
 

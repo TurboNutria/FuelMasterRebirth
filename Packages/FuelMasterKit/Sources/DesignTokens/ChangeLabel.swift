@@ -19,7 +19,8 @@ public struct ChangeLabel: View {
             if let arrow { Image(systemName: arrow).imageScale(.small) }
             Text(format.price(abs(change.difference))).monospacedDigit()
         }
-        .font(.caption.weight(.medium))
+        // Beside a sign's large digits, the size of the gap to the average.
+        .font((isOnSign ? Font.subheadline : .caption).weight(.medium))
         .foregroundStyle(color)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spokenText)

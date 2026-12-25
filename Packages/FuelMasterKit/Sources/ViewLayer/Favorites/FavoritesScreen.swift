@@ -25,7 +25,7 @@ public struct FavoritesScreen: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 0, leading: Metrics.screenMargin, bottom: 0, trailing: Metrics.screenMargin))
                 .listRowSeparator(.hidden)
-                FavoritesListContent(viewModel: viewModel)
+                FavoritesListContent(viewModel: viewModel, isEditing: isEditing)
             }
             // Rows straight on the background with hairlines, like Gasolineras.
             .listStyle(.plain)

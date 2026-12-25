@@ -52,7 +52,8 @@ struct CheapestSignView: View {
     private static let rowPadding: CGFloat = 8
 
     private var price: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        // Closer than this, the digits' glow reaches the caption, and Xcode's audit fails its contrast.
+        VStack(alignment: .leading, spacing: 12) {
             // The panel has less room, and there it's plain enough what this is.
             if !isInPanel {
                 Text(verbatim: caption)
@@ -78,24 +79,8 @@ struct CheapestSignView: View {
     }
 
     private func button(_ station: StationListRow, lift: Lift, @ViewBuilder label: () -> some View) -> some View {
-        Button {
-            onSelect(station.id)
-        } label: {
-            label().contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        // One element, with the whole sign's sentence: the row inside would add its own shorter one.
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: spokenText(station)))
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction { onSelect(station.id) }
-        .accessibilityIdentifier("sign")
-        .stationRowActions(station.summary.station, isFavorite: station.summary.isFavorite) {
-            onToggleFavorite(station.summary)
-        }
-        .stationContextMenu(station.summary, hours: station.hours, isFavorite: station.summary.isFavorite, lift: lift,
-                            onToggleFavorite: { onToggleFavorite(station.summary) },
-                            onOpen: { onSelect(station.id) })
+        SignButton(summary: station.summary, hours: station.hours, lift: lift, spokenText: spokenText(station),
+                   onOpen: { onSelect(station.id) }, onToggleFavorite: { onToggleFavorite(station.summary) }, label: label)
     }
 
     /// Said once over the stations that share it, instead of the caption and the gap in each one.

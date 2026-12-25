@@ -24,6 +24,11 @@ final class AccessibilityAuditTests: XCTestCase {
                    "UICTContentSizeCategoryAccessibilityXXXL"], knownContrastNode: true)
     }
 
+    func testFavoritesWithLargestText() throws {
+        try audit(["-FMInitialTab", "favorites", "-FMSeedFavorites", "3213,2909,4710", "-UIPreferredContentSizeCategoryName",
+                   "UICTContentSizeCategoryAccessibilityXXXL"])
+    }
+
     func testDetailWithLargestText() throws {
         try audit(["-FMInitialTab", "list", "-FMSelectStation", "3213", "-UIPreferredContentSizeCategoryName",
                    "UICTContentSizeCategoryAccessibilityXXXL"])

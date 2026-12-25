@@ -17,6 +17,14 @@ public struct FavoriteRow: Sendable, Equatable, Identifiable {
 public struct FavoritesContent: Sendable, Equatable {
     public let rows: [FavoriteRow]
     public let best: BestFavorite?
+
+    /// The sign's station.
+    public var bestRow: FavoriteRow? { rows.first { $0.id == best?.summary.id } }
+
+    /// The rows under the sign. Its station is among them only while editing, to be moved or removed.
+    public func visibleRows(isEditing: Bool) -> [FavoriteRow] {
+        isEditing ? rows : rows.filter { $0.id != best?.summary.id }
+    }
 }
 
 /// Favoritos (Bear note 07, section 5): the user's stations in their order, the cheapest one,
@@ -123,8 +131,7 @@ public final class FavoritesViewModel {
         guard let entry = result?.items.first(where: { $0.id == id })?.entry else { return }
         // Shown at once; the favourites stream confirms it.
         if let current = result {
-            result = FavoritesResult(items: current.items.filter { $0.id != id }, best: current.best,
-                                     missingProvinces: current.missingProvinces, freshness: current.freshness)
+            result = current.replacing(items: current.items.filter { $0.id != id }, tankSize: tankSize)
         }
         _ = try? await toggleFavorite(entry.stationID, province: entry.provinceID)
     }
@@ -133,10 +140,7 @@ public final class FavoritesViewModel {
         guard var items = result?.items, items.indices.contains(source) else { return }
         let item = items.remove(at: source)
         items.insert(item, at: min(max(0, destination), items.count))
-        if let current = result {
-            result = FavoritesResult(items: items, best: current.best, missingProvinces: current.missingProvinces,
-                                     freshness: current.freshness)
-        }
+        result = result?.replacing(items: items, tankSize: tankSize)
         try? await reorderFavorites(from: source, to: destination)
     }
 

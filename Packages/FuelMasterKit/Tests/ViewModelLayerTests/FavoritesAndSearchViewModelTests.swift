@@ -35,6 +35,22 @@ struct FavoritesViewModelTests {
         task.cancel()
     }
 
+    @Test func theSignsStationIsInTheListOnlyWhileEditing() async throws {
+        let harness = FavoritesHarness(cached: stations)
+        try await favourite(["4", "2", "1", "3"], in: harness)
+        let task = Task { await harness.viewModel.start() }
+        await harness.waitUntil { $0.state.content != nil }
+
+        let content = try #require(harness.viewModel.state.content)
+        #expect(content.bestRow?.id == StationID("1"))
+        #expect(content.visibleRows(isEditing: false).map(\.id.rawValue) == ["4", "2", "3"])
+        #expect(content.visibleRows(isEditing: true).map(\.id.rawValue) == ["4", "2", "1", "3"])
+
+        await harness.viewModel.remove(StationID("1"))
+        #expect(harness.viewModel.state.content?.bestRow?.id == StationID("2"))
+        task.cancel()
+    }
+
     @Test func favouriteInAnUnloadedProvinceLoadsIt() async throws {
         let harness = FavoritesHarness(remote: stations)
         try await favourite(["2"], in: harness)
