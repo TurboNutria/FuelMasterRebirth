@@ -31,35 +31,10 @@ struct AppearanceScreen: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
             }
-            #if DEBUG
-            BackdropTrial()
-            #endif
         }
         .navigationTitle(Text("Apariencia", bundle: .module))
     }
 }
-
-#if DEBUG
-/// Switches between the backdrops being tried out. Not translated: it goes once one is chosen.
-struct BackdropTrial: View {
-    @AppStorage(BackdropStyle.key) private var style = BackdropStyle.bodywork
-
-    var body: some View {
-        SettingsSection(Text(verbatim: "Fondo (prueba)")) {
-            Picker(selection: $style) {
-                Text(verbatim: "Chapa").tag(BackdropStyle.bodywork)
-                Text(verbatim: "Película").tag(BackdropStyle.film)
-                Text(verbatim: "Relieve").tag(BackdropStyle.relief)
-                Text(verbatim: "Liso").tag(BackdropStyle.flat)
-            } label: {
-                Text(verbatim: "Fondo")
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-        }
-    }
-}
-#endif
 
 /// Six presets and the system colour picker; the ring marks the chosen one.
 struct AccentSwatches: View {

@@ -1,7 +1,7 @@
 #include <metal_stdlib>
 using namespace metal;
 
-// The page backgrounds (see `ScreenBackdrop`), one function each, drawn by SwiftUI as fills.
+// The page's background (see `ScreenBackdrop`), drawn by SwiftUI as a fill.
 //
 //   position  the pixel, in points
 //   bounds    the whole page, which can be larger than the view being filled: x, y, width, height
@@ -63,14 +63,13 @@ float3 lit(float3 color, float2 q, float4 sign, Page page) {
                color + float3(0.130, 0.076, 0.016) * glow, page.dark);
 }
 
-// What touches do to the page's surface at a place: how far it stands out there, which way it
-// slopes, how far that shifts what's seen in it, how much light the touch brings, and how far a
-// ring's edge splits it into colours, as a prism does. Measured in phone widths on every device, as
-// fingers don't grow with the screen.
-struct Surface { float height; float2 slope, bend; float light, prism; };
+// What touches do to the page's surface at a place: which way it slopes, how far that shifts what's
+// seen in it, how much light the touch brings, and how far a ring's edge splits it into colours, as
+// a prism does. Measured in phone widths on every device, as fingers don't grow with the screen.
+struct Surface { float2 slope, bend; float light, prism; };
 
 Surface touched(float2 position, float3 finger, float2 wake, device const float *rings, int count) {
-    Surface surface = { 0, float2(0), float2(0), 0, 0 };
+    Surface surface = { float2(0), float2(0), 0, 0 };
     if (finger.z != 0) {
         // A dent under the finger, drawn out to where it was: a groove that closes behind it.
         float2 d = (position - finger.xy) / 402, back = (wake - finger.xy) / 402;
@@ -81,7 +80,6 @@ Surface touched(float2 position, float3 finger, float2 wake, device const float 
         float taper = smoothstep(0.0, 1.0, along) * reach / (reach + 0.01);
         float width = mix(0.19, 0.15, taper), near = dot(d, d) / (width * width);
         float depth = finger.z * exp(-near) * (1 - taper) * (1 - taper);
-        surface.height -= depth;
         surface.slope = d * (2 * depth / (width * width));
         surface.bend = surface.slope * 0.022;
         surface.light += abs(finger.z) * exp(-near * 0.42) * (1 - taper);
@@ -92,7 +90,6 @@ Surface touched(float2 position, float3 finger, float2 wake, device const float 
         // Quick at first, then slowing, and gone before it stops.
         float x = (away - 1.30 * (1 - exp(-1.25 * age))) / width;
         float swell = rings[i + 3] * exp(-x * x - 2.3 * age) * smoothstep(0.0, 0.16, age);
-        surface.height += 0.5 * swell * (1 - 2 * x * x);
         float2 slope = d / max(away, 1e-4) * (0.5 * swell * x * (4 * x * x - 6) / width);
         surface.slope += slope;
         // A steep young ring bends less than it leans, or the reflection would fold over itself.
@@ -152,84 +149,4 @@ float3 dusk(float3 above, float3 middle, float3 below, float height) {
     night += surface.prism * float3(0.07, 0.00, -0.09);
 
     return dithered(legible(lit(mix(day, night, dark), q, sign, page), dark), position);
-}
-
-// Fuel film: petrol on water, stirred by slow eddies. Each channel is the interference of its own
-// wavelength at the film's thickness there.
-[[stitchable]] half4 film(float2 position, float4 bounds, float scroll, float dark, float4 sign,
-                          float3 finger, float2 wake, device const float *rings, int ringCount) {
-    Page page(bounds, scroll, dark);
-    float2 q = page.place(position);
-    // The film gathers around a finger, in rings of colour, and shows more of it there.
-    Surface surface = touched(position, finger, wake, rings, ringCount);
-    float2 r = q + surface.bend;
-    float2 p = float2(r.x, r.y + page.scroll * 0.20) * 1.15 + float2(0.35, 0.10);
-    for (int i = 1; i <= 3; ++i) {
-        float k = float(i);
-        p += 0.36 / k * float2(sin(1.55 * k * p.y + 1.7 * k), cos(1.35 * k * p.x + 2.3 * k));
-    }
-    float path = 330 + 250 * sin(p.x * 1.5 + p.y * 1.9) - 560 * surface.height;
-    path = mix(path, 80 + sqrt((path - 80) * (path - 80) + 8100), min(surface.light * 4, 1.0));
-    float3 interference = 0.5 - 0.5 * cos(2 * M_PI_F * path / float3(630, 540, 455));
-    float3 hue = interference - luminance(interference);
-
-    float3 day = float3(0.962, 0.958, 0.950) + hue * (0.125 + 0.16 * min(surface.light, 1.0));
-    float3 night = float3(0.050, 0.052, 0.060) + interference * float3(0.190, 0.120, 0.215) * (1 + 0.6 * surface.light);
-    return dithered(legible(lit(mix(day, night, dark), q, sign, page), dark), position);
-}
-
-namespace {
-
-// The price around a place, 0 cheap to 1 dear. `stations` holds x, y and price, three floats each.
-float terrain(float2 q, device const float *stations, int count) {
-    float weights = 0.004, sum = 0.002;
-    for (int i = 0; i + 2 < count; i += 3) {
-        float2 d = q - float2(stations[i], stations[i + 1]);
-        float weight = exp(-dot(d, d) * 9);
-        weights += weight;
-        sum += weight * stations[i + 2];
-    }
-    return sum / weights + 0.035 * sin(q.x * 5.1 + 1.3 * sin(q.y * 3.7)) * cos(q.y * 4.3 + 0.8);
-}
-
-} // namespace
-
-// Price relief: a hillside whose height is the price around each station, lit from the top left,
-// with contour lines.
-[[stitchable]] half4 relief(float2 position, float4 bounds, float scroll, float dark, float4 sign,
-                            float3 finger, float2 wake, device const float *rings, int ringCount,
-                            device const float *stations, int count) {
-    Page page(bounds, scroll, dark);
-    float2 q = page.place(position);
-    // The land is one page tall and mirrors where it ends, so a long list never runs off it.
-    float tall = 2.2;
-    float2 spot = float2(q.x, tall - abs(fmod(abs(q.y + page.scroll * 0.20), 2 * tall) - tall));
-
-    float height = terrain(spot, stations, count);
-    float2 slope = float2(terrain(spot + float2(0.012, 0), stations, count) - height,
-                          terrain(spot + float2(0, 0.012), stations, count) - height) / 0.012;
-    // The land rises under a finger. Only its shape: the colours still say what the prices are.
-    Surface surface = touched(position, finger, wake, rings, ringCount);
-    float raised = height - 0.42 * surface.height;
-    float2 steep = slope - 0.42 * surface.slope * page.unit / 402;
-    float3 normal = normalize(float3(-(slope + (steep - slope) * 0.45) * 0.42, 1)), sun = normalize(float3(-0.70, -0.71, 1.25));
-    float shade = dot(normal, sun) / sun.z - 1;
-    // How far the nearest contour is, in points.
-    float lines = raised * 16, distance = abs(fract(lines - 0.5) - 0.5) * page.unit / max(16 * length(steep), 1e-3);
-    float line = 1 - smoothstep(0.25, 0.95, distance), touch = min(surface.light, 1.0);
-
-    float3 low = mix(float3(0.840, 0.950, 0.895), float3(0.050, 0.150, 0.120), dark);
-    float3 middle = mix(float3(0.970, 0.962, 0.940), float3(0.105, 0.099, 0.092), dark);
-    float3 high = mix(float3(1.000, 0.905, 0.830), float3(0.215, 0.105, 0.055), dark);
-    float3 color = height < 0.5 ? mix(low, middle, smoothstep(0.05, 0.5, height))
-                                : mix(middle, high, smoothstep(0.5, 0.95, height));
-    color = lit(color * (1 + shade * mix(0.16, 0.60, dark)), q, sign, page);
-    // Room is kept for the lines on both sides of the limits, or they'd sink into them.
-    color = legible(mix(mix(color, 1, 0.22 + 0.40 * touch), color * (0.86 + 0.25 * touch), dark), dark);
-    // By a finger the lines light up, green where it's cheap and orange where it's dear.
-    float3 ink = mix(float3(-0.045), float3(0.045), dark);
-    float3 cheap = mix(float3(-0.30, -0.03, -0.14), float3(0.01, 0.26, 0.17), dark);
-    float3 dear = mix(float3(0.00, -0.13, -0.32), float3(0.40, 0.15, 0.01), dark);
-    color += line * mix(ink, mix(cheap, dear, smoothstep(0.35, 0.65, height)), touch);
-    return dithered(legible(color, dark), position);
 }

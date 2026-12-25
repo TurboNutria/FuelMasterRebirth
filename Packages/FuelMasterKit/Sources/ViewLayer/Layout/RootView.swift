@@ -83,7 +83,7 @@ public struct RootView: View {
         .onAppear { router.isPanelCollapsed = storedPanelCollapsed }
         .onChange(of: router.isPanelCollapsed) { _, collapsed in storedPanelCollapsed = collapsed }
         .task { await models.settings.start() }
-        .task { await BackdropStyle.prepare() }
+        .task { await Chapa.prepare() }
     }
 
     /// A short landscape screen that's nearly square: the closed iPhone Duo held sideways

@@ -72,11 +72,12 @@ public struct AccentColors: Sendable {
 
     /// The picked colour as text: darkened on light pages and lightened on dark ones until it
     /// reads at 4.5:1 (7:1 with Increase Contrast). A pale yellow or a navy otherwise left the
-    /// menus, links and checkmarks nearly invisible. Measured against `cell`, the closest
-    /// background to text colour in each appearance, so it also holds on `background` and `surface`.
+    /// menus, links and checkmarks nearly invisible. Measured against the darkest a light page gets
+    /// and the lightest a dark one does (the limits `Backdrop.metal` keeps to), so it also holds on
+    /// the flat colours.
     private static func customTint(_ rgb: CustomColor) -> Color {
-        let light = CustomColor(hex: 0xF2F2F2)
-        let dark = CustomColor(hex: 0x323236)
+        let light = CustomColor(hex: 0xECECEC)
+        let dark = CustomColor(hex: 0x343434)
         return Color(light: rgb.readable(on: light).hex, dark: rgb.readable(on: dark).hex,
                      highLight: rgb.readable(on: light, ratio: 7).hex, highDark: rgb.readable(on: dark, ratio: 7).hex)
     }
@@ -170,7 +171,13 @@ extension Color {
                            blue: CGFloat(hex & 0xFF) / 255, alpha: isHigh ? 1 : isDark ? darkOpacity : lightOpacity)
         })
         #else
-        self = Color(hex: light).opacity(lightOpacity)
+        // macOS only runs the package's tests, which measure both sides.
+        self.init(nsColor: NSColor(name: nil) { appearance in
+            let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            let hex = isDark ? dark : light
+            return NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+                           blue: CGFloat(hex & 0xFF) / 255, alpha: isDark ? darkOpacity : lightOpacity)
+        })
         #endif
     }
 

@@ -41,7 +41,10 @@ final class AccessibilityAuditTests: XCTestCase {
     private func audit(_ arguments: [String], skipOnboarding: Bool = true, allowsUnlabelledText: Bool = false,
                        knownContrastNode: Bool = false, capsTextSize: Bool = false) throws {
         let app = XCUIApplication()
-        app.launchArguments = arguments + (skipOnboarding ? ["-FMSkipOnboarding", "YES"] : ["-FMResetOnboarding", "YES"])
+        // On a flat page: Xcode reports contrast failures on the shaded one that aren't there. Text on
+        // that one is held to 4.5:1 by `PageContrastTests`, in the package.
+        app.launchArguments = arguments + ["-FMFlatPage", "YES"]
+            + (skipOnboarding ? ["-FMSkipOnboarding", "YES"] : ["-FMResetOnboarding", "YES"])
         app.launch()
         // Wait for the screen itself, not its loading state: a first location fix can take the
         // full 6 s before the list falls back to the province, and the spinner's faded ticks

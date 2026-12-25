@@ -1,6 +1,5 @@
 import DesignTokens
 import SwiftUI
-import ViewModelLayer
 
 extension View {
     /// The page's background, out to its edges. Shaded by the GPU: it's drawn once, then again only
@@ -16,10 +15,8 @@ extension View {
 }
 
 private struct ScreenBackdrop: ViewModifier {
-    @AppStorage(BackdropStyle.key) private var style = BackdropStyle.bodywork
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.isShaded) private var isShaded
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.backdropLight) private var outer
     @State private var own = BackdropLight()
 
@@ -34,9 +31,7 @@ private struct ScreenBackdrop: ViewModifier {
             .background {
                 ZStack {
                     ColorTokens.background
-                    if style != .flat, !reduceTransparency, contrast != .increased {
-                        Backdrop(style: style, light: light, isPage: outer == nil)
-                    }
+                    if isShaded { Backdrop(light: light, isPage: outer == nil) }
                 }
                 .ignoresSafeArea()
             }
@@ -45,38 +40,28 @@ private struct ScreenBackdrop: ViewModifier {
 
 /// The shaded page itself. The only view that reads the light, so the only one that scrolling updates.
 private struct Backdrop: View {
-    let style: BackdropStyle
     let light: BackdropLight
     /// Whether this is the page itself, rather than a screen inside it.
     let isPage: Bool
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.backdropTouch) private var touch
-    @Environment(StationListViewModel.self) private var stationList: StationListViewModel?
 
     var body: some View {
-        let land = land
         TimelineView(.animation(paused: !(touch?.isMoving ?? false))) { timeline in
             let pose = touch?.motion.pose(at: timeline.date.timeIntervalSinceReferenceDate) ?? TouchMotion.Pose()
             GeometryReader { proxy in
                 let frame = proxy.frame(in: .global)
                 let page = isPage ? frame : light.page ?? frame
-                if let shader = style.shader(page: page.offsetBy(dx: -frame.minX, dy: -frame.minY),
-                                             scroll: light.scroll, isDark: colorScheme == .dark,
-                                             sign: light.sign?.offsetBy(dx: -frame.minX, dy: -frame.minY),
-                                             touch: pose.offsetBy(dx: -frame.minX, dy: -frame.minY), land: land) {
-                    Rectangle().fill(shader)
-                }
+                Rectangle().fill(Chapa.shader(page: page.offsetBy(dx: -frame.minX, dy: -frame.minY),
+                                              scroll: light.scroll, isDark: colorScheme == .dark,
+                                              sign: light.sign?.offsetBy(dx: -frame.minX, dy: -frame.minY),
+                                              touch: pose.offsetBy(dx: -frame.minX, dy: -frame.minY)))
             }
         }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
             if isPage { light.page = frame }
         }
-    }
-
-    private var land: [Float] {
-        guard style == .relief, let rows = stationList?.state.content?.rows else { return BackdropLand.sample }
-        return BackdropLand.land(from: rows)
     }
 }
 
