@@ -148,7 +148,7 @@ struct HistoryCalendarView: View {
                     .precision(.fractionLength(3)).locale(format.locale))
                 Text("\(delta) \(unit) respecto al último precio registrado", bundle: .module)
                     .font(.caption)
-                    .foregroundStyle(ColorTokens.textSecondary)
+                    .foregroundStyle(ColorTokens.pageCellSecondary)
             }
         }
         .foregroundStyle(ColorTokens.textPrimary)

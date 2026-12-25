@@ -6,16 +6,28 @@ import Testing
 import ViewModelLayer
 
 /// Xcode's own contrast audit fails falsely on shaded pages, so this is what holds them to 4.5:1:
-/// every ink the app writes on a page, against the darkest and the lightest the page ever gets.
+/// every ink the app writes on a page, against the darkest and the lightest the page ever gets, bare
+/// and through a plate.
 @Suite("Contrast on the shaded page") @MainActor
 struct PageContrastTests {
-    @Test(arguments: [ColorScheme.light, .dark])
-    func everythingWrittenOnThePageReads(scheme: ColorScheme) throws {
-        let page = try PageProbe.shared.luminance(in: scheme, plate: nil)
+    @Test(arguments: [ColorScheme.light, .dark], [false, true])
+    func everythingWrittenOnThePageReads(scheme: ColorScheme, onPlate: Bool) throws {
+        let page = try PageProbe.shared.luminance(in: scheme, plate: onPlate ? ColorTokens.plate : nil)
         for (name, ink) in Ink.onPage {
             let light = ink.luminance(in: scheme)
             let ratio = min(contrast(light, page.lowerBound), contrast(light, page.upperBound))
             #expect(ratio >= 4.5, "\(name) \(ratio)")
+        }
+    }
+
+    /// A cell lies on the page or on a plate: the search field in a panel, the calendar's chosen day.
+    @Test(arguments: [ColorScheme.light, .dark], [false, true])
+    func everythingWrittenOnACellReads(scheme: ColorScheme, onPlate: Bool) throws {
+        let cell = ColorTokens.pageCell.over(onPlate ? ColorTokens.plate : .clear, in: scheme)
+        let page = try PageProbe.shared.luminance(in: scheme, plate: cell)
+        for ink in [ColorTokens.textPrimary, ColorTokens.pageCellSecondary] {
+            let light = ink.luminance(in: scheme)
+            #expect(min(contrast(light, page.lowerBound), contrast(light, page.upperBound)) >= 4.5)
         }
     }
 }
@@ -30,6 +42,16 @@ func contrast(_ a: Double, _ b: Double) -> Double { (max(a, b) + 0.05) / (min(a,
         var environment = EnvironmentValues()
         environment.colorScheme = scheme
         return resolve(in: environment)
+    }
+
+    /// This colour and the one under it, both see-through, as a single one.
+    func over(_ under: Color, in scheme: ColorScheme) -> Color {
+        let top = resolved(in: scheme), bottom = under.resolved(in: scheme)
+        let alpha = top.opacity + bottom.opacity * (1 - top.opacity)
+        func mix(_ part: KeyPath<Resolved, Float>) -> Double {
+            Double((top[keyPath: part] * top.opacity + bottom[keyPath: part] * bottom.opacity * (1 - top.opacity)) / alpha)
+        }
+        return Color(.sRGB, red: mix(\.red), green: mix(\.green), blue: mix(\.blue), opacity: Double(alpha))
     }
 
     /// Relative luminance, as in the contrast formula.

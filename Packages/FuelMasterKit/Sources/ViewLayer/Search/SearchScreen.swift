@@ -24,10 +24,7 @@ public struct SearchScreen: View {
     /// The screen's own field under the title, in every layout. `.searchable` needs the navigation
     /// bar, which every tab hides so titles line up, so it never showed in the tabs layout; in a
     /// panel it left an empty bar and, on iPhone, a field cut off at the bottom (QA 2026-11-11, 2026-11-20).
-    private var prompt: Text {
-        // The system's own colour for a prompt is under 2:1 on the glass.
-        Text("Marca, localidad o C. P.", bundle: .module).foregroundStyle(ColorTokens.textSecondary)
-    }
+    private var prompt: Text { Text("Marca, localidad o C. P.", bundle: .module) }
 
     private var stack: some View {
         NavigationStack {
@@ -180,8 +177,12 @@ struct SearchField: View {
     @Environment(\.isInPanel) private var isInPanel
     @FocusState private var isFocused: Bool
 
+    private var isGlass: Bool { isInBar && !isInPanel }
+    /// The system's own colour for a prompt is under 2:1 on the glass.
+    private var grey: Color { isGlass ? ColorTokens.textSecondary : ColorTokens.pageCellSecondary }
+
     var body: some View {
-        if isInBar, !isInPanel {
+        if isGlass {
             field.barGlass()
         } else {
             field
@@ -194,9 +195,9 @@ struct SearchField: View {
     private var field: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
-                .foregroundStyle(ColorTokens.textSecondary)
+                .foregroundStyle(grey)
                 .accessibilityHidden(true)
-            TextField(text: $text, prompt: prompt) { Text("Buscar", bundle: .module) }
+            TextField(text: $text, prompt: prompt.foregroundStyle(grey)) { Text("Buscar", bundle: .module) }
                 .focused($isFocused)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
@@ -208,7 +209,7 @@ struct SearchField: View {
                     text = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(ColorTokens.textSecondary)
+                        .foregroundStyle(grey)
                         // About 44 pt to tap without growing the field's layout: a 44 pt frame
                         // here made the accessibility audit see the text field as clipped.
                         .contentShape(.rect.inset(by: -12))

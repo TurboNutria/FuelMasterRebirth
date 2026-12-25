@@ -47,18 +47,14 @@ struct AccentSwatches: View {
                 swatch(.preset(preset))
                 Spacer(minLength: 0)
             }
-            ColorPicker(selection: customColor, supportsOpacity: false) {
-                Text("Personalizado", bundle: .module)
+            place {
+                ColorPicker(selection: customColor, supportsOpacity: false) {
+                    Text("Personalizado", bundle: .module)
+                }
+                .labelsHidden()
+                if case .custom = selection { ring(for: selection) }
             }
-            .labelsHidden()
-            .frame(width: 40, height: 40)
-            .overlay {
-                if case .custom = selection { ring(for: .custom(currentCustom)) }
-            }
-            // A 44 pt tap area like the presets', with the same negative padding to keep the margin.
-            .frame(width: 44, height: 44)
-            .contentShape(.circle)
-            .padding(-2)
+            .layoutPriority(1)
         }
         .padding(.vertical, 4)
     }
@@ -67,24 +63,28 @@ struct AccentSwatches: View {
         Button {
             onSelect(choice)
         } label: {
-            Circle()
-                .fill(AccentColors.colors(for: choice).fill)
-                .frame(width: 32, height: 32)
-                // The ring's size, so the selected ring lines up with the 20 pt margin.
-                .frame(width: 40, height: 40)
-                .overlay { if choice == selection { ring(for: choice) } }
-                // A 44 pt tap area; the negative padding keeps the ring on the margin.
-                .frame(width: 44, height: 44)
-                .contentShape(.circle)
+            place {
+                Circle().fill(AccentColors.colors(for: choice).fill).padding(4)
+                if choice == selection { ring(for: choice) }
+            }
         }
-        .padding(-2)
         .buttonStyle(.plain)
+        .layoutPriority(1)
         .accessibilityLabel(Text(choice.name))
         .accessibilityAddTraits(choice == selection ? .isSelected : [])
     }
 
+    /// The ring's size, so the first and the last line up with the text in the other rows: 40 pt, or
+    /// less where seven don't fit, as in the iPad's panel. The tap area reaches 2 pt past it.
+    private func place(@ViewBuilder _ content: () -> some View) -> some View {
+        ZStack { content() }
+            .aspectRatio(1, contentMode: .fit)
+            .frame(maxWidth: 40)
+            .contentShape(.circle.inset(by: -2))
+    }
+
     private func ring(for choice: AccentChoice) -> some View {
-        Circle().strokeBorder(AccentColors.colors(for: choice).fill, lineWidth: 2.5).frame(width: 40, height: 40)
+        Circle().strokeBorder(AccentColors.colors(for: choice).fill, lineWidth: 2.5)
     }
 
     private var currentCustom: CustomColor {
@@ -130,6 +130,7 @@ struct PriceScaleRow: View {
             // The whole row selects, not only the name and the chips.
             .contentShape(.rect)
         }
+        .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

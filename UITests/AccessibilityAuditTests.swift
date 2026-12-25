@@ -59,6 +59,8 @@ final class AccessibilityAuditTests: XCTestCase {
         let deadline = Date.now.addingTimeInterval(30)
         while app.activityIndicators.count > 0, Date.now < deadline { sleep(1) }
         sleep(2)
+        // On iPad the map is beside every tab, with its street names.
+        let allowsUnlabelledText = allowsUnlabelledText || app.maps.firstMatch.exists
         // Rows under the tab bar, or a station's under "Cómo llegar", are read through that glass, and
         // those at the top fade out under the bar there; they're legible once scrolled out, so contrast
         // there is the bar's, not the row's (U9 open finding). The bars' own controls stay audited.

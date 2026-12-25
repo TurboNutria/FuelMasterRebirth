@@ -4,9 +4,10 @@ import CoreGraphics
 public enum Metrics {
     /// The side margin of every full-width screen: lists, Buscar, the detail, onboarding.
     public static let screenMargin: CGFloat = 20
-    /// A sign stands a little wider than the text around it.
+    /// Signs and plates stand a little wider than the text around them.
     public static let signMargin: CGFloat = 16
     public static let signCorners: CGFloat = 30
+    public static let plateCorners: CGFloat = 26
     /// Between the sections of a page (the detail's price, chart and other fuels; onboarding).
     public static let sectionSpacing: CGFloat = 32
     /// How far an empty or failed state sits below the screen's header.

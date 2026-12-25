@@ -192,10 +192,8 @@ struct FuelStep: View {
                     .accessibilityAddTraits(.isHeader)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                SettingsSection(nil, spacingAbove: 16) {
+                    .padding(.horizontal, 4)
+                SettingsSection(nil, spacingAbove: 14) {
                     ForEach(Product.allCases) { product in
                         Button {
                             viewModel.product = product
@@ -211,20 +209,29 @@ struct FuelStep: View {
                             }
                             .contentShape(.rect)
                         }
+                        .buttonStyle(.plain)
                         .accessibilityAddTraits(product == viewModel.product ? .isSelected : [])
                     }
                 }
             }
-            // Pinned under the list, so it isn't missed below twelve fuels.
-            VStack(spacing: 0) {
-                RowSeparator()
-                TankSizeRow(size: viewModel.tankSize, unit: viewModel.product.unit) { viewModel.setTankSize($0) }
-                    .frame(minHeight: 32)
-                    .padding(.vertical, 12)
-                OnboardingButton(title: Text("Siguiente", bundle: .module), action: viewModel.next)
-                    .padding(.top, 12)
+            // The list goes on under what's pinned below it: it fades out there, and not over its last row.
+            .mask {
+                VStack(spacing: 0) {
+                    Color.black
+                    LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 20)
+                }
+                .ignoresSafeArea()
             }
-            .padding(.horizontal, Metrics.screenMargin)
+            // Pinned under the list, so it isn't missed below ten fuels.
+            VStack(spacing: 16) {
+                PlateRows {
+                    TankSizeRow(size: viewModel.tankSize, unit: viewModel.product.unit) { viewModel.setTankSize($0) }
+                }
+                OnboardingButton(title: Text("Siguiente", bundle: .module), action: viewModel.next)
+                    .padding(.horizontal, Metrics.screenMargin - Metrics.signMargin)
+            }
+            .padding(.horizontal, Metrics.signMargin)
             .padding(.bottom, 16)
         }
     }

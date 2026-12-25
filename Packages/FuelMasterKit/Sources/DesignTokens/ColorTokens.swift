@@ -15,6 +15,12 @@ public enum ColorTokens {
     /// shaded page; on `background` they come out at the canvas colours, #EDE9E1 / #33312D here and
     /// #E4E0D7 / #35332F for the hairlines.
     public static let pageCell = Color(light: 0x9C8663, 0.10, dark: 0xE4DAC7, 0.115, highLight: 0xEDE9E1, highDark: 0x33312D)
+    /// `textSecondary` on `pageCell`, which in dark mode is lighter than the page: a step brighter there.
+    public static let pageCellSecondary = Color(light: 0x5F5B53, dark: 0xB8B4AB, highLight: 0x3E3B35, highDark: 0xD8D4CC)
+    /// A see-through plate for rows that would float loose on a shaded page. In dark mode it's a grey,
+    /// not a veil of white: that dims the page where it's brightest, so the text on it still reads.
+    public static let plate = Color(light: 0xFFFFFF, 0.46, dark: 0x33312D, 0.45, highLight: 0xFFFFFF, highDark: 0x33312D)
+    public static let plateRim = Color(light: 0xFFFFFF, 0.75, dark: 0xFFF8EB, 0.10, highLight: 0xC4BEB2, highDark: 0x5C5953)
     // Increase Contrast: hairlines, outlines and secondary text a step further from the background.
     public static let separator = Color(light: 0x604D27, 0.12, dark: 0xF5ECD8, 0.115, highLight: 0xC4BEB2, highDark: 0x5C5953)
     /// Outline of unselected filter chips.
