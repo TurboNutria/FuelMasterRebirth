@@ -26,6 +26,23 @@ final class StationTouchTests: XCTestCase {
         XCTAssertTrue(app.buttons["Quitar"].waitForExistence(timeout: 5))
     }
 
+    /// Rows fade out under the bar, and a tap between its two pieces of glass would open one unseen.
+    func testATapBetweenTheBarsPiecesOpensNothing() {
+        let app = openList()
+        app.swipeUp()
+        app.otherElements["topBar"].coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.5)).tap()
+        XCTAssertFalse(app.descendants(matching: .any)["directions"].firstMatch.waitForExistence(timeout: 2))
+    }
+
+    /// The whole field, whose glass lights up wherever it's touched, and not only its line of text.
+    func testTappingTheEdgeOfTheSearchFieldStartsTyping() {
+        let field = launch(["-FMInitialTab", "search"]).textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap()
+        // Fails by itself when the field hasn't taken the keyboard.
+        field.typeText("c")
+    }
+
     private func checkHolding(_ identifier: String) {
         let app = openList()
         app.buttons[identifier].firstMatch.press(forDuration: 1)

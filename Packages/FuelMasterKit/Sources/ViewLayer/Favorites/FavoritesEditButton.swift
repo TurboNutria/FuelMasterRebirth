@@ -9,9 +9,6 @@ struct FavoritesEditButton: View {
         Button(action: toggle) {
             isEditing ? Text("Hecho", bundle: .module) : Text("Editar", bundle: .module)
         }
-        .font(.body.weight(.semibold))
-        // Borderless keeps the accent tint inside a plain list row and limits the tap to the text.
-        .buttonStyle(.borderless)
         .disabled(!isEnabled)
     }
 

@@ -6,18 +6,16 @@ import ViewModelLayer
 /// "Cerca de ti · 3 km · 23 estaciones".
 struct ListHeader: View {
     let viewModel: StationListViewModel
-    /// Ends the line with " ·" before the sort menu: a lone "·" fails the contrast check.
-    var leadsIntoMenu = false
 
     @Environment(\.displayFormat) private var format
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.font) private var inheritedFont
 
-    /// The board header sets its own size; elsewhere the line stays small.
+    /// Under the bar it's given its own size; elsewhere the line stays small.
     private var font: Font { inheritedFont ?? .footnote }
 
     var body: some View {
-        Text(verbatim: leadsIntoMenu ? "\(area) ·" : area)
+        Text(verbatim: area)
             .font(font)
             .foregroundStyle(ColorTokens.textSecondary)
     }

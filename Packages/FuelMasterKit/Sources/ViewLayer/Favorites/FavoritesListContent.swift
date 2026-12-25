@@ -20,17 +20,20 @@ struct FavoritesListContent: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 80)
                 .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
         case .empty:
             EmptyStateView(systemImage: "star",
                            title: String(localized: "Aún no tienes favoritas", bundle: .module),
                            message: String(localized: "Toca la estrella en una gasolinera para añadirla.", bundle: .module))
                 .padding(.top, 40)
                 .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
         case .content(let content), .updating(let content), .offline(let content, _):
             stations(content)
         case .failed(let error):
             FailedListView(error: error, onRetry: retry)
                 .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
         }
     }
 

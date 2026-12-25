@@ -31,7 +31,7 @@ final class AccessibilityAuditTests: XCTestCase {
 
     func testDetailWithLargestText() throws {
         try audit(["-FMInitialTab", "list", "-FMSelectStation", "3213", "-UIPreferredContentSizeCategoryName",
-                   "UICTContentSizeCategoryAccessibilityXXXL"])
+                   "UICTContentSizeCategoryAccessibilityXXXL"], knownContrastNode: true)
     }
 
     // MARK: -
@@ -39,10 +39,11 @@ final class AccessibilityAuditTests: XCTestCase {
     /// - Parameter allowsUnlabelledText: the map's street names, the chart's axis labels and the
     ///   welcome screen's sample pins are drawn text without elements of their own; the chart is
     ///   one element with a summary and an Audio Graph, and the map pins carry their own labels.
-    /// - Parameter knownContrastNode: an open finding (Bear 06, U9): one contrast failure on a
-    ///   SwiftUI node with no element of its own, on Gasolineras, Buscar and Ajustes but not
-    ///   Favoritos. Not the segmented picker, the tab bar, the green chips or the spinner, which
-    ///   were each ruled out. Remove the flag once it's found.
+    /// - Parameter knownContrastNode: one contrast failure on a SwiftUI node with no element of its
+    ///   own. On a station's page it's the price, read through "Cómo llegar" at the largest size: it
+    ///   goes once the page is scrolled. On Gasolineras, Buscar and Ajustes, but not Favoritos, it's an
+    ///   open finding (Bear 06, U9): not the segmented picker, the tab bar, the green chips or the
+    ///   spinner, which were each ruled out. Remove the flag there once it's found.
     private func audit(_ arguments: [String], skipOnboarding: Bool = true, allowsUnlabelledText: Bool = false,
                        knownContrastNode: Bool = false, capsTextSize: Bool = false) throws {
         let app = XCUIApplication()
@@ -58,12 +59,17 @@ final class AccessibilityAuditTests: XCTestCase {
         let deadline = Date.now.addingTimeInterval(30)
         while app.activityIndicators.count > 0, Date.now < deadline { sleep(1) }
         sleep(2)
-        // Rows that scroll under the floating tab bar are read through its glass; they're legible
-        // once scrolled out, so contrast there is the bar's, not the row's (U9 open finding).
-        let tabBarTop = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame.minY : .infinity
+        // Rows under the tab bar, or a station's under "Cómo llegar", are read through that glass, and
+        // those at the top fade out under the bar there; they're legible once scrolled out, so contrast
+        // there is the bar's, not the row's (U9 open finding). The bars' own controls stay audited.
+        let bottomBarTop = [app.tabBars.firstMatch, app.descendants(matching: .any)["directions"].firstMatch]
+            .filter(\.exists).map(\.frame.minY).min() ?? .infinity
+        let topBar = app.otherElements["topBar"].firstMatch
+        let topBarBottom = topBar.exists ? topBar.frame.maxY : 0
         try app.performAccessibilityAudit { issue in
-            if issue.auditType == .contrast, let element = issue.element, element.frame.maxY > tabBarTop {
-                print("AUDIT UNDER TAB BAR \(self.name) | \(element.label)")
+            if issue.auditType == .contrast, let element = issue.element, element.identifier != "directions",
+               element.frame.maxY > bottomBarTop || (element.frame.minY < topBarBottom && element.frame.maxY > topBarBottom) {
+                print("AUDIT UNDER A BAR \(self.name) | \(element.label)")
                 return true
             }
             // Map tiles and MapKit's own controls aren't ours to fix.

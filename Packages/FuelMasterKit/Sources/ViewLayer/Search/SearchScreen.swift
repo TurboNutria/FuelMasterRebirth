@@ -10,6 +10,7 @@ public struct SearchScreen: View {
 
     @Environment(AppRouter.self) private var router
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.isInPanel) private var isInPanel
 
     public init(viewModel: SearchViewModel) {
         self.viewModel = viewModel
@@ -23,35 +24,65 @@ public struct SearchScreen: View {
     /// The screen's own field under the title, in every layout. `.searchable` needs the navigation
     /// bar, which every tab hides so titles line up, so it never showed in the tabs layout; in a
     /// panel it left an empty bar and, on iPhone, a field cut off at the bottom (QA 2026-11-11, 2026-11-20).
-    private var prompt: Text { Text("Marca, localidad o C. P.", bundle: .module) }
+    private var prompt: Text {
+        // The system's own colour for a prompt is 1.6:1 on the glass.
+        Text("Marca, localidad o C. P.", bundle: .module).foregroundStyle(ColorTokens.textSecondary)
+    }
 
     private var stack: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text("Buscar", bundle: .module)
-                        .font(.screenTitle)
-                        .foregroundStyle(ColorTokens.textPrimary)
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.top, 8)
-                    SearchField(text: $viewModel.text, prompt: prompt)
-                    scopePicker
-                    if let summary { Text(summary).font(.footnote).foregroundStyle(ColorTokens.textSecondary) }
-                    results
+            page
+                #if os(iOS)
+                // Hidden like the other tabs, so the title sits at the same height.
+                .toolbarVisibility(.hidden, for: .navigationBar)
+                #endif
+                .navigationDestination(isPresented: router.detailPushBinding(on: .search)) {
+                    DetailPane(presentation: .push)
                 }
-                .padding(.horizontal, Metrics.screenMargin)
-                .padding(.bottom, 24)
-            }
-            .scrollDismissesKeyboard(.immediately)
-            .screenBackdrop()
-            #if os(iOS)
-            // Hidden like the other tabs, so the title sits at the same height.
-            .toolbarVisibility(.hidden, for: .navigationBar)
-            #endif
-            .navigationDestination(isPresented: router.detailPushBinding(on: .search)) {
-                DetailPane(presentation: .push)
-            }
         }
+    }
+
+    /// The title and the field stay on screen where there's room; elsewhere they scroll away.
+    @ViewBuilder private var page: some View {
+        if router.keepsTopBar(at: typeSize) {
+            scrolling {}.screenBackdrop(barIsGlass: !isInPanel) { bar }
+        } else {
+            scrolling {
+                title.padding(.top, 8)
+                SearchField(text: $viewModel.text, prompt: prompt, isInBar: false)
+            }
+            .screenBackdrop()
+        }
+    }
+
+    private func scrolling(@ViewBuilder header: () -> some View) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                header()
+                scopePicker
+                if let summary { Text(summary).font(.footnote).foregroundStyle(ColorTokens.textSecondary) }
+                results
+            }
+            .padding(.horizontal, Metrics.screenMargin)
+            .padding(.bottom, 24)
+        }
+        .scrollDismissesKeyboard(.immediately)
+    }
+
+    private var bar: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            title
+                .padding(.leading, 4)
+                .frame(minHeight: 48)
+            SearchField(text: $viewModel.text, prompt: prompt, isInBar: true)
+        }
+    }
+
+    private var title: some View {
+        Text("Buscar", bundle: .module)
+            .font(.screenTitle)
+            .foregroundStyle(ColorTokens.textPrimary)
+            .accessibilityAddTraits(.isHeader)
     }
 
     /// Todo / Marca / Localidad / C. P. as segments; at accessibility text sizes four segments
@@ -140,17 +171,33 @@ extension SearchScope {
     }
 }
 
-/// The panel's own search field, under the title.
+/// The screen's own search field, under its title: on glass in the bar, where results pass under it.
 struct SearchField: View {
     @Binding var text: String
     let prompt: Text
+    let isInBar: Bool
+
+    @Environment(\.isInPanel) private var isInPanel
+    @FocusState private var isFocused: Bool
 
     var body: some View {
+        if isInBar, !isInPanel {
+            field.barGlass()
+        } else {
+            field
+                .background(ColorTokens.pageCell, in: .capsule)
+                // The bar is 4 pt wider than the page's margins, for its glass.
+                .padding(.horizontal, isInBar ? 4 : 0)
+        }
+    }
+
+    private var field: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(ColorTokens.textSecondary)
                 .accessibilityHidden(true)
             TextField(text: $text, prompt: prompt) { Text("Buscar", bundle: .module) }
+                .focused($isFocused)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
                 #if os(iOS)
@@ -171,8 +218,10 @@ struct SearchField: View {
             }
         }
         .padding(.horizontal, 14)
-        .frame(minHeight: 44)
-        .background(ColorTokens.pageCell, in: .capsule)
+        .frame(minHeight: isInBar ? 48 : 44)
+        // On its own the text field only takes the taps on its line of text.
+        .contentShape(.rect)
+        .onTapGesture { isFocused = true }
     }
 }
 

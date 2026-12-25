@@ -3,7 +3,7 @@ import DomainLayer
 import SwiftUI
 import ViewModelLayer
 
-/// The level filter as one glass menu, for when the chips don't fit.
+/// The level filter, as an icon in the bar.
 struct LevelMenu: View {
     @Binding var selection: LevelFilter
 
@@ -15,10 +15,7 @@ struct LevelMenu: View {
                 Text("Filtro de precio", bundle: .module)
             }
         } label: {
-            // 44 pt wide to tap; the glyph stays on the margin.
-            FilterIcon(isActive: selection != .all)
-                .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
-                .contentShape(.rect)
+            FilterIcon(isActive: selection != .all).barIcon()
         }
         .plainAccentMenu()
         .accessibilityLabel(Text("Filtro de precio", bundle: .module))
