@@ -129,6 +129,7 @@ private struct StationContextMenu: ViewModifier {
                                                 .environment(\.backdropLight, nil)
                                                 .environment(\.backdropTouch, nil)
                                                 .environment(\.isOnSign, false)
+                                                .environment(\.isInPanel, false)
                                                 .environment(\.self, environment)),
                            actions: actions, lift: lift, isPressed: $isPressed)
             }

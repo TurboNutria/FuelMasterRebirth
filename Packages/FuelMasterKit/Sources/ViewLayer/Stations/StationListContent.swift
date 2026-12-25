@@ -10,6 +10,8 @@ struct StationListContent: View {
 
     @Environment(AppRouter.self) private var router
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// The sign's price once "N más" has shown the rest of its stations.
+    @State private var opened: Decimal?
 
     var body: some View {
         switch viewModel.state {
@@ -20,13 +22,7 @@ struct StationListContent: View {
                 .padding(.top, 120)
                 .accessibilityLabel(Text("Cargando gasolineras", bundle: .module))
         case .content(let content), .updating(let content), .offline(let content, _):
-            // The board needs a price column beside the rows: by distance, or at accessibility
-            // text sizes, the plain rows stay.
-            if viewModel.sort == .cheapest, !typeSize.isAccessibilitySize {
-                PriceBoard(bands: content.bands, onSelect: select, onToggleFavorite: toggleFavorite)
-            } else {
-                StationCard(rows: content.rows, onSelect: select, onToggleFavorite: toggleFavorite)
-            }
+            stations(content)
         case .empty(let reason):
             EmptyListView(reason: reason, showsMapAction: router.layoutMode.hasMapTab,
                           onShowMap: showMap, onShowAll: showAllLevels)
@@ -34,6 +30,27 @@ struct StationListContent: View {
         case .failed(let error):
             FailedListView(error: error, onRetry: retry)
                 .padding(.top, Metrics.emptyStateTop)
+        }
+    }
+
+    /// The cheapest on a lit sign, and the rest under it. What's drawn goes by the order the rows came
+    /// in, not the one just picked: they catch up a moment later.
+    private func stations(_ content: ViewModelLayer.StationListContent) -> some View {
+        let sign = content.sign, bands = content.bands(under: sign, opened: opened)
+        return VStack(spacing: 12) {
+            if let sign {
+                CheapestSignView(sign: sign, isOpened: opened == sign.price.amount,
+                                 onOpenRest: { withAnimation(.snappy) { opened = sign.price.amount } },
+                                 onSelect: select, onToggleFavorite: toggleFavorite)
+                    .padding(.horizontal, Metrics.signMargin - Metrics.screenMargin)
+            }
+            // The board needs a price column beside the rows: by distance, or at accessibility
+            // text sizes, the plain rows stay.
+            if content.sort == .cheapest, !typeSize.isAccessibilitySize {
+                PriceBoard(bands: bands, unfolded: opened, onSelect: select, onToggleFavorite: toggleFavorite)
+            } else {
+                StationCard(rows: bands.flatMap(\.items), onSelect: select, onToggleFavorite: toggleFavorite)
+            }
         }
     }
 

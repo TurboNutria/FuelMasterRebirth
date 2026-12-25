@@ -29,6 +29,15 @@ struct SignTests {
         #expect(inOrder(["1,439", PriceLevel.cheap.spokenName, GapLine.text(gap, format: format)], in: spoken))
         #expect(!StationSpeech.price(price, level: nil, belowAverage: nil, format: format).contains(PriceLevel.cheap.spokenName))
     }
+
+    @Test func aStationIsSpokenInTheOrderItsReadOnTheSign() {
+        let summary = SampleData.summaries[0], format = DisplayFormat(locale: Locale(identifier: "es_ES")), gap = Decimal(string: "0.065")!
+        let hours = HoursText.summary(for: summary.station.hours, status: summary.openingStatus, at: SampleData.now, format: format)
+        let spoken = StationSpeech.sentence(summary, caption: "La más barata", level: .cheap, hours: hours, belowAverage: gap,
+                                            street: summary.station.address.street, format: format)
+        #expect(inOrder(["La más barata", "Ballenoil", "1,859", PriceLevel.cheap.spokenName, GapLine.text(gap, format: format),
+                         HoursLabel(hours).spokenText, format.distance(meters: 1400), "Ronda de Segovia"], in: spoken))
+    }
 }
 
 /// Each part comes after the one before it.

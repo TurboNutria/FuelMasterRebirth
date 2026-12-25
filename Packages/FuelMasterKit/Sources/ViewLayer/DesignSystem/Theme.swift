@@ -9,6 +9,8 @@ extension EnvironmentValues {
     /// Top safe area that only the status corner needs (the unfolded Duo in portrait), so the
     /// left-hand controls can use it. Zero everywhere else.
     @Entry var freeTopInset: CGFloat = 0
+    /// Inside the panel beside the map, where signs are smaller and nothing is glass on glass.
+    @Entry var isInPanel = false
 }
 
 /// Type styles from the canvas "Fundamentos". Everything scales with Dynamic Type.

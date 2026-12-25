@@ -9,6 +9,13 @@ final class StationTouchTests: XCTestCase {
     }
 
     func testHoldingARowShowsItsMenu() { checkHolding("station") }
+    func testHoldingTheSignShowsItsMenu() { checkHolding("sign") }
+
+    func testTappingTheSignOpensItsStation() {
+        let app = openList()
+        app.buttons["sign"].firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["directions"].firstMatch.waitForExistence(timeout: 5))
+    }
 
     private func checkHolding(_ identifier: String) {
         let app = openList()

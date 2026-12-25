@@ -19,6 +19,7 @@ struct PanelColumn: View {
                 .padding(.bottom, 12)
             TabContent(tab: router.selectedTab)
         }
+        .environment(\.isInPanel, true)
         .screenBackdrop()
     }
 }
