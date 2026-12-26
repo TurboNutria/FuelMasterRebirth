@@ -34,7 +34,8 @@ final class AccessibilityAuditTests: XCTestCase {
                    "UICTContentSizeCategoryAccessibilityXXXL"])
     }
 
-    /// At that size a sign reaches the tab bar, whose glass took on its black under the accent's icon.
+    /// At that size a sign reaches the tab bar, whose glass took on its black under the accent's icon. The
+    /// second time, it's the way back from another tab.
     func testTheChosenTabStandsOutWithLargestText() throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "Only an iPhone always has a tab bar")
         for (tab, name) in [("list", "Gasolineras"), ("favorites", "Favoritos")] {
@@ -42,8 +43,33 @@ final class AccessibilityAuditTests: XCTestCase {
                               "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
             XCTAssertTrue(app.buttons["sign"].firstMatch.waitForExistence(timeout: 30), "No sign in \(name)")
             sleep(2)
-            XCTAssertGreaterThanOrEqual(contrast(of: app.tabBars.buttons[name].firstMatch), 3, name)
+            let button = app.tabBars.buttons[name].firstMatch
+            XCTAssertGreaterThanOrEqual(contrast(of: button), 3, name)
+            app.tabBars.buttons["Ajustes"].firstMatch.tap()
+            sleep(1)
+            button.tap()
+            sleep(2)
+            XCTAssertGreaterThanOrEqual(contrast(of: button), 3, "\(name), back from Ajustes")
         }
+    }
+
+    /// The page catches the light of its sign. It went out when a station opened, and stayed out on the way
+    /// back until the list was scrolled.
+    func testThePageIsStillLitAfterAStation() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "An iPad's list lies on glass")
+        let app = openList()
+        let sign = app.buttons["sign"].firstMatch, window = app.windows.firstMatch
+        XCTAssertTrue(sign.waitForExistence(timeout: 30), "No sign")
+        sleep(2)
+        let beside = CGRect(x: 0, y: sign.frame.midY / window.frame.height, width: 0.03,
+                            height: sign.frame.height / 2 / window.frame.height)
+        let lit = blue(of: window, in: beside)
+        sign.tap()
+        XCTAssertTrue(app.buttons["Compartir"].firstMatch.waitForExistence(timeout: 10), "The station didn't open")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(sign.waitForExistence(timeout: 10), "It didn't come back")
+        sleep(3)
+        XCTAssertEqual(blue(of: window, in: beside), lit, accuracy: 2)
     }
 
     /// A station's page has the system's bar. Its sign passed under it, and the clock with it: black on
@@ -188,28 +214,39 @@ final class AccessibilityAuditTests: XCTestCase {
     /// How light each pixel of an element's picture is, as contrast is worked out, from the darkest up.
     /// - Parameter part: which part of the picture, the whole being 1 by 1.
     private func light(of element: XCUIElement, in part: CGRect = CGRect(x: 0, y: 0, width: 1, height: 1)) -> [Double] {
+        let pixels = pixels(of: element, in: part)
+        let linear = (0...255).map { level -> Double in
+            let part = Double(level) / 255
+            return part <= 0.04045 ? part / 12.92 : pow((part + 0.055) / 1.055, 2.4)
+        }
+        return stride(from: 0, to: pixels.count, by: 4).map { at in
+            0.2126 * linear[Int(pixels[at])] + 0.7152 * linear[Int(pixels[at + 1])] + 0.0722 * linear[Int(pixels[at + 2])] + 0.05
+        }.sorted()
+    }
+
+    /// How blue part of an element's picture is on average, up to 255: amber light takes blue away.
+    private func blue(of element: XCUIElement, in part: CGRect) -> Double {
+        let pixels = pixels(of: element, in: part)
+        let sum = stride(from: 2, to: pixels.count, by: 4).reduce(0.0) { $0 + Double(pixels[$1]) }
+        return sum / Double(max(1, pixels.count / 4))
+    }
+
+    /// An element's picture, or part of it: red, green, blue and alpha of one pixel after another.
+    private func pixels(of element: XCUIElement, in part: CGRect) -> [UInt8] {
         let picture = element.screenshot().image
         let width = Int(picture.size.width * part.width * picture.scale)
         let height = Int(picture.size.height * part.height * picture.scale)
         guard let space = CGColorSpace(name: CGColorSpace.sRGB),
               let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
                                       space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
-              let pixels = context.data?.assumingMemoryBound(to: UInt8.self) else { return [] }
+              let data = context.data else { return [] }
         // UIKit draws it because it puts the pictures taken sideways the right way up.
         context.translateBy(x: 0, y: CGFloat(height))
         context.scaleBy(x: picture.scale, y: -picture.scale)
         UIGraphicsPushContext(context)
         picture.draw(at: CGPoint(x: -part.minX * picture.size.width, y: -part.minY * picture.size.height))
         UIGraphicsPopContext()
-        let linear = (0...255).map { level -> Double in
-            let part = Double(level) / 255
-            return part <= 0.04045 ? part / 12.92 : pow((part + 0.055) / 1.055, 2.4)
-        }
-        return withExtendedLifetime(context) {
-            stride(from: 0, to: width * height * 4, by: 4).map { at in
-                0.2126 * linear[Int(pixels[at])] + 0.7152 * linear[Int(pixels[at + 1])] + 0.0722 * linear[Int(pixels[at + 2])] + 0.05
-            }.sorted()
-        }
+        return withExtendedLifetime(context) { Array(UnsafeRawBufferPointer(start: data, count: width * height * 4)) }
     }
 
     /// Prints a finding, and answers that it counts.

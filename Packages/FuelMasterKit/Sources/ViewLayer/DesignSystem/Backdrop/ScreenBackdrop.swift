@@ -60,11 +60,18 @@ private struct Backdrop: View {
 
 private struct LitSign: ViewModifier {
     @Environment(\.backdropLight) private var light
+    /// Where the sign was last seen. When its page comes back from under a station or another tab it
+    /// hasn't moved, so its place isn't reported again.
+    @State private var place: CGRect?
 
     func body(content: Content) -> some View {
         if let light {
             content
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { light.sign = $0 }
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                    place = frame
+                    light.sign = frame
+                }
+                .onAppear { light.sign = place }
                 .onDisappear { light.sign = nil }
         } else {
             content
