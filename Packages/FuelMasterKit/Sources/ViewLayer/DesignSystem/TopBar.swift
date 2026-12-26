@@ -1,13 +1,10 @@
 import DesignTokens
 import SwiftUI
-import ViewModelLayer
 
-extension AppRouter {
+extension EnvironmentValues {
     /// Whether a list's title and controls stay on screen while its rows pass under them. An iPhone held
     /// sideways and the accessibility text sizes don't have the room: there they scroll away.
-    func keepsTopBar(at size: DynamicTypeSize) -> Bool {
-        layoutMode != .sideBySide && !size.isAccessibilitySize
-    }
+    var keepsTopBar: Bool { verticalSizeClass != .compact && !dynamicTypeSize.isAccessibilitySize }
 }
 
 extension View {

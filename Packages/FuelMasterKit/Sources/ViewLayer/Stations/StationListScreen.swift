@@ -9,7 +9,8 @@ public struct StationListScreen: View {
     @Bindable var viewModel: StationListViewModel
 
     @Environment(AppRouter.self) private var router
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.keepsTopBar) private var keepsTopBar
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.isInPanel) private var isInPanel
 
     public init(viewModel: StationListViewModel) {
@@ -44,7 +45,7 @@ public struct StationListScreen: View {
 
     /// The fuel, the order and the filter stay on screen where there's room; elsewhere they scroll away.
     @ViewBuilder private var page: some View {
-        if router.keepsTopBar(at: typeSize) {
+        if keepsTopBar {
             scrolling {
                 VStack(alignment: .leading, spacing: 12) {
                     ListHeader(viewModel: viewModel).font(.subheadline)
@@ -54,8 +55,8 @@ public struct StationListScreen: View {
             .screenBackdrop(barIsGlass: !isInPanel) { bar }
         } else {
             scrolling {
-                if router.layoutMode == .sideBySide {
-                    // Side by side has no room for the title; the tab switcher names the screen.
+                if verticalSizeClass == .compact {
+                    // An iPhone held sideways has no room for the title; the tab switcher names the screen.
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 20) { fuelMenu; Spacer(minLength: 8); CompactFilters(viewModel: viewModel) }
                         VStack(alignment: .leading, spacing: 12) { fuelMenu; CompactFilters(viewModel: viewModel) }

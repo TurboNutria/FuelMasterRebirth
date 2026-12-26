@@ -10,6 +10,7 @@ public struct SearchScreen: View {
 
     @Environment(AppRouter.self) private var router
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.keepsTopBar) private var keepsTopBar
     @Environment(\.isInPanel) private var isInPanel
 
     public init(viewModel: SearchViewModel) {
@@ -41,7 +42,7 @@ public struct SearchScreen: View {
 
     /// The title and the field stay on screen where there's room; elsewhere they scroll away.
     @ViewBuilder private var page: some View {
-        if router.keepsTopBar(at: typeSize) {
+        if keepsTopBar {
             scrolling {}.screenBackdrop(barIsGlass: !isInPanel) { bar }
         } else {
             scrolling {

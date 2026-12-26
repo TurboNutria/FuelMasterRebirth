@@ -10,7 +10,7 @@ public struct FavoritesScreen: View {
     let viewModel: FavoritesViewModel
 
     @Environment(AppRouter.self) private var router
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.keepsTopBar) private var keepsTopBar
     @State private var isEditing = false
 
     public init(viewModel: FavoritesViewModel) {
@@ -36,7 +36,7 @@ public struct FavoritesScreen: View {
 
     /// The title and Editar stay on screen where there's room; elsewhere they scroll away.
     @ViewBuilder private var page: some View {
-        if router.keepsTopBar(at: typeSize) {
+        if keepsTopBar {
             list {}
                 // The title is plain text on the page, so no row may show behind it.
                 .screenBackdrop(barIsGlass: false) { bar }

@@ -1,14 +1,17 @@
 import SwiftUI
 import Testing
 @testable import ViewLayer
-import ViewModelLayer
 
 @Suite("Bars that stay") @MainActor
 struct TopBarTests {
-    @Test(arguments: [(LayoutMode.tabs, DynamicTypeSize.xxxLarge, true), (.split, .large, true),
-                      (.sideBySide, .large, false), (.tabs, .accessibility1, false)])
-    func theBarStaysWhereTheresRoomForIt(mode: LayoutMode, size: DynamicTypeSize, stays: Bool) {
-        #expect(AppRouter(layoutMode: mode).keepsTopBar(at: size) == stays)
+    /// The low ones are iPhones held sideways, Plus and Pro Max too.
+    @Test(arguments: [(UserInterfaceSizeClass.regular, DynamicTypeSize.xxxLarge, true), (.compact, .large, false),
+                      (.regular, .accessibility1, false)])
+    func theBarStaysWhereTheresRoomForIt(height: UserInterfaceSizeClass, size: DynamicTypeSize, stays: Bool) {
+        var environment = EnvironmentValues()
+        environment.verticalSizeClass = height
+        environment.dynamicTypeSize = size
+        #expect(environment.keepsTopBar == stays)
     }
 
     @Test func whatScrollsIsGoneAtTheTopAndWholeALittleBelow() throws {
