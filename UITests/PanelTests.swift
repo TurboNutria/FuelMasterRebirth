@@ -40,6 +40,25 @@ final class PanelTests: XCTestCase {
         }
     }
 
+    /// Beside an iPhone's camera the system lets bars into the corners of the screen. In the panel, which
+    /// starts past them, that cut the back arrow and the search field in half.
+    func testTheBarsOfAPageFitInAnIPhonesPanel() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "Only an iPhone has its panel beside a camera")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = launch(["-FMInitialTab", "settings"])
+        let row = app.buttons["Provincia sin ubicación"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 30), "No rows in Ajustes")
+        row.tap()
+        let back = app.navigationBars["Provincia"].buttons.firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 5), "The page didn't open")
+        // The panel's own frame counts the part of the bars that's cut off. Its tabs start 21 pt inside it.
+        let edge = app.buttons["Gasolineras"].firstMatch.frame.minX - 21
+        for (name, bar) in [("The back button", back), ("The search field", app.searchFields.firstMatch)] {
+            XCTAssertGreaterThanOrEqual(bar.frame.minX, edge, "\(name) is cut off")
+        }
+    }
+
     private func checkPins(_ arguments: [String] = []) throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Only the iPad has a panel over the map")
         let app = launch(arguments)

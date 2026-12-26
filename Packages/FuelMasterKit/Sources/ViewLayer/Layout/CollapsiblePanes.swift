@@ -49,12 +49,13 @@ struct CollapsiblePanes: View {
     }
 
     /// Under a status bar the panel starts level with the map's controls. An iPhone sideways has little
-    /// height to give away, and its safe area already leaves room at the panel's side.
+    /// height to give away, and its safe area already leaves room at the panel's side. The panel stays a
+    /// point clear of it: touching it, its pages' bars would run on into it, and the panel's edge cut them.
     private var margins: EdgeInsets {
         let margin = Metrics.panelMargin
         return detailInPane
             ? EdgeInsets(top: freeTopInset > 0 ? margin : 8, leading: margin, bottom: margin, trailing: margin)
-            : EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0)
+            : EdgeInsets(top: 8, leading: 1, bottom: 8, trailing: 0)
     }
 
     private var detailCoversMap: Bool {
