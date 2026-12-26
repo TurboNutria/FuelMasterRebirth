@@ -1969,6 +1969,16 @@
         }
       }
     },
+    "Valorar FuelMaster" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rate FuelMaster"
+          }
+        }
+      }
+    },
     "Ver detalle" : {
       "extractionState" : "stale",
       "localizations" : {

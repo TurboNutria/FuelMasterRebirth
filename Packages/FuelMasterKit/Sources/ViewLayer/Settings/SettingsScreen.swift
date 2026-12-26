@@ -58,6 +58,22 @@ public struct SettingsScreen: View {
                     SettingsPageLink { path.append(.legal) } label: {
                         Text("Fuente y aviso legal", bundle: .module)
                     }
+                    if let url = URL(string: "https://apps.apple.com/app/id1614830854?action=write-review") {
+                        Link(destination: url) {
+                            HStack(spacing: 12) {
+                                Text("Valorar FuelMaster", bundle: .module)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                Image(systemName: "arrow.up.forward")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(ColorTokens.textSecondary)
+                                    .accessibilityHidden(true)
+                            }
+                            .frame(minHeight: 44)
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.vertical, -6)
+                    }
                 }
             }
             .fadesAtTop()

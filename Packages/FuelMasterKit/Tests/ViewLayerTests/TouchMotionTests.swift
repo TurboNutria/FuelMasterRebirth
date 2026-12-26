@@ -48,6 +48,15 @@ struct TouchMotionTests {
         #expect(abs(touch.pose(at: lastFrame).press) < 0.01)
     }
 
+    @Test @MainActor func touchesStillInterruptAReviewPauseWhenMotionIsOff() {
+        let touch = BackdropTouch()
+        let before = touch.touchCount
+        touch.began(at: place, animates: false)
+        touch.ended(at: place)
+        #expect(touch.touchCount == before + 1)
+        #expect(!touch.isMoving)
+    }
+
     @Test func aFingerThatNeverLandedDoesNothing() {
         var motion = TouchMotion()
         motion.moved(to: place, time: 1)
