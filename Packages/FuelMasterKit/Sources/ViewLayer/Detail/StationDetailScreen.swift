@@ -62,6 +62,8 @@ struct StationDetailScreen: View {
                         }
                     }
                     .controlSize(.large)
+                    // No bar caps the text here, and "Cómo llegar" broke into letters at the largest size.
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .padding(.bottom, 12)
                 }
             }
