@@ -75,7 +75,7 @@ public struct StationListScreen: View {
                 }
             }
             .fadesAtTop()
-            .signFadesAboveTabBar()
+            .signFadesAtBottom()
             .screenBackdrop()
         }
     }

@@ -13,7 +13,9 @@ struct StationDetailScreen: View {
 
     @Environment(AppRouter.self) private var router
     @Environment(\.displayFormat) private var format
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.dynamicTypeSize) private var textSize
+    /// Too low for the sign to end above the bottom bar: on an iPhone sideways, a turned Duo or a low iPad window.
+    @State private var isLow = false
 
     var body: some View {
         content
@@ -38,9 +40,12 @@ struct StationDetailScreen: View {
                 .padding(.horizontal, Metrics.screenMargin)
                 .padding(.bottom, 16)
             }
-            // On an iPhone sideways the sign rests behind the bottom bar, and iOS 26.0's shading there took
-            // on its black right across the page.
-            .scrollEdgeEffectHidden(verticalSizeClass == .compact, for: .bottom)
+            // Where the sign rests behind the bottom bar, iOS 26's shading there took on its black right
+            // across the page.
+            .scrollEdgeEffectHidden(isLow || textSize.isAccessibilitySize, for: .bottom)
+            .onGeometryChange(for: Bool.self) { $0.size.height < 500 } action: { isLow = $0 }
+            // The system's bottom bar holds its colours over the sign. The inspector's buttons don't.
+            .signFadesAtBottom(presentation == .inspector)
             #if os(iOS)
             // A compact button in the bottom bar rather than a full-width one over the content
             // (QA on the Duo, 2026-10-29). The inspector has no bar of its own: its item landed

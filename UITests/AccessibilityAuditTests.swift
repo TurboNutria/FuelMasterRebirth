@@ -73,19 +73,38 @@ final class AccessibilityAuditTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(contrast(of: button), 3)
     }
 
-    /// There, iOS 26.0 shaded the bottom of the page with the sign's black, right across to its edges.
-    func testTheSignLeavesThePageBesideItAlone() throws {
-        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "Only an iPhone sideways is that low")
+    /// At the largest text sizes a station's sign reaches the buttons of the iPad's column: its black dulled
+    /// "Cómo llegar", and its digits ran behind the words.
+    func testTheDirectionsButtonStandsOutOverTheSignWithLargestText() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Only an iPad's column has buttons of its own")
         XCUIDevice.shared.orientation = .landscapeLeft
         defer { XCUIDevice.shared.orientation = .portrait }
-        let app = launch(["-FMSelectStation", "3213"])
-        XCTAssertTrue(app.buttons["showOnMap"].firstMatch.waitForExistence(timeout: 30), "The station didn't open")
+        let app = launch(["-FMSelectStation", "13781", "-UIPreferredContentSizeCategoryName",
+                          "UICTContentSizeCategoryAccessibilityXXXL"])
+        let button = app.buttons["directions"].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 30), "The station didn't open")
         sleep(3)
-        // The app's own picture comes out turned and half empty when it's sideways.
-        let window = app.windows.firstMatch
-        let middle = ground(in: light(of: window, in: CGRect(x: 0, y: 0.5, width: 0.08, height: 0.1)))
-        let bottom = ground(in: light(of: window, in: CGRect(x: 0, y: 0.88, width: 0.08, height: 0.1)))
-        XCTAssertEqual(bottom, middle, accuracy: 0.15)
+        // The darkest of the ground behind the words, which are about an eighth of this part.
+        let words = light(of: button, in: CGRect(x: 0.25, y: 0.1, width: 0.65, height: 0.8))
+        XCTAssertGreaterThanOrEqual(words[words.count / 4] / words[words.count / 100], 4.5)
+    }
+
+    /// On a page too low for its sign, iOS 26 shaded the bottom with the sign's black, right across to the edges.
+    func testTheSignLeavesThePageBesideItAlone() throws {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        // An iPhone sideways is that low. On an iPad, the upper half of a turned Duo is.
+        let isPhone = UIDevice.current.userInterfaceIdiom == .phone
+        let app = launch((isPhone ? [] : ["-FMFakeFold", "YES", "-FMFakeFoldAcross", "YES"]) + ["-FMSelectStation", "3213"])
+        assertThePageIsEvenBesideTheSign(in: app, height: isPhone ? 1 : 0.5)
+    }
+
+    /// The largest text makes the sign that tall on an upright iPhone.
+    func testTheSignLeavesThePageBesideItAloneWithLargestText() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "On an iPad the page's edge isn't the window's")
+        let app = launch(["-FMSelectStation", "3213", "-UIPreferredContentSizeCategoryName",
+                          "UICTContentSizeCategoryAccessibilityXXXL"])
+        assertThePageIsEvenBesideTheSign(in: app)
     }
 
     // MARK: -
@@ -141,6 +160,18 @@ final class AccessibilityAuditTests: XCTestCase {
     /// Map tiles, and the "Legal" link on them, aren't ours to fix.
     private func isMapKits(_ element: XCUIElement) -> Bool {
         element.elementType == .map || (element.elementType == .link && element.label == "Legal")
+    }
+
+    /// Waits for the station, whose page takes this much of the window's height from the top, and holds the
+    /// page's left edge at the bottom to how light it is halfway down.
+    private func assertThePageIsEvenBesideTheSign(in app: XCUIApplication, height: Double = 1) {
+        XCTAssertTrue(app.buttons["showOnMap"].firstMatch.waitForExistence(timeout: 30), "The station didn't open")
+        sleep(3)
+        // The app's own picture comes out turned and half empty when it's sideways.
+        let window = app.windows.firstMatch
+        let middle = ground(in: light(of: window, in: CGRect(x: 0, y: 0.5 * height, width: 0.03, height: 0.1 * height)))
+        let bottom = ground(in: light(of: window, in: CGRect(x: 0, y: 0.88 * height, width: 0.03, height: 0.1 * height)))
+        XCTAssertEqual(bottom, middle, accuracy: 0.15)
     }
 
     /// The strongest ink in an element's picture against the ground it's on, which is most of it. Xcode

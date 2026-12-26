@@ -45,11 +45,16 @@ extension View {
             .scrollEdgeEffectHidden(true, for: .top)
     }
 
-    /// Fades out the end of a sign that reaches the tab bar, as it does at the largest text sizes: the
-    /// bar's glass took on its black, and the chosen tab's icon didn't stand out. Once the sign has
-    /// scrolled clear, rows pass under the bar as at any other size.
-    func signFadesAboveTabBar() -> some View {
-        mask { AboveTabBar() }
+    /// Fades out the end of a sign that reaches the glass floating at the bottom, as it does at the largest
+    /// text sizes: over its black and its digits, neither the chosen tab's icon nor "Cómo llegar" stood out.
+    /// Once the sign has scrolled clear, the rest passes under that glass as at any other size.
+    /// - Parameter fades: Never changes on a page, or the page would start over.
+    @ViewBuilder func signFadesAtBottom(_ fades: Bool = true) -> some View {
+        if fades {
+            mask { AboveBottomGlass() }
+        } else {
+            self
+        }
     }
 
     /// The glass of a control in the bar. In a panel there's none: the panel is the glass.
@@ -81,8 +86,8 @@ private struct UnderBar: View {
     }
 }
 
-/// Clear from the tab bar down while the page's sign is there.
-private struct AboveTabBar: View {
+/// Clear from the tab bar or the buttons at the bottom down, while the page's sign is there.
+private struct AboveBottomGlass: View {
     @Environment(\.backdropLight) private var light
 
     private static let fade: CGFloat = 24

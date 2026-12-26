@@ -50,7 +50,7 @@ public struct FavoritesScreen: View {
                 .listRowSeparator(.hidden)
             }
             .fadesAtTop()
-            .signFadesAboveTabBar()
+            .signFadesAtBottom()
             .screenBackdrop()
         }
     }
