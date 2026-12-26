@@ -224,6 +224,21 @@ struct PeekAndPopActions {
     let onOpen: () -> Void
 }
 
+/// The peek at the size it was measured, made smaller if the system gives it less room: with large text
+/// it's taller than a peek may be, and only the middle of it showed.
+private struct ShrinkingPeek: View {
+    let peek: AnyView
+    let size: CGSize
+
+    var body: some View {
+        GeometryReader { proxy in
+            peek
+                .frame(width: size.width, height: size.height)
+                .scaleEffect(min(1, proxy.size.width / size.width), anchor: .topLeading)
+        }
+    }
+}
+
 /// A clear view over the row with a context menu interaction: the peek controller, the menu, and
 /// the commit (tapping the peek) that opens the detail. A tap opens it too, since the row's button
 /// below no longer gets touches. The lift is a snapshot of the row as drawn on screen.
@@ -271,16 +286,27 @@ private struct PeekAndPop: UIViewRepresentable {
 
         func contextMenuInteraction(_ interaction: UIContextMenuInteraction,
                                     configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
-            let windowWidth = interaction.view?.window?.bounds.width ?? 390
+            let width = Self.peekWidth(in: interaction.view)
             return UIContextMenuConfiguration(identifier: nil) { [parent] in
-                let controller = UIHostingController(rootView: parent.preview)
-                let width = min(windowWidth - 32, 420)
-                let height = controller.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude)).height
-                controller.preferredContentSize = CGSize(width: width, height: height)
+                let height = UIHostingController(rootView: parent.preview)
+                    .sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude)).height
+                let size = CGSize(width: width, height: height)
+                let controller = UIHostingController(rootView: ShrinkingPeek(peek: parent.preview, size: size))
+                controller.preferredContentSize = size
                 return controller
             } actionProvider: { [weak self] _ in
                 self?.menu(from: interaction.view)
             }
+        }
+
+        /// An iPhone held upright gives a peek its whole width, less the margins. Anywhere else 343 pt is
+        /// the most a peek gets, whatever the window (measured on iOS 26.5 and 27.2).
+        private static func peekWidth(in view: UIView?) -> CGFloat {
+            guard let view, let window = view.window else { return 343 }
+            let traits = view.traitCollection
+            let isUprightPhone = traits.userInterfaceIdiom == .phone && traits.horizontalSizeClass == .compact
+                && traits.verticalSizeClass == .regular
+            return isUprightPhone ? window.bounds.width - 32 : 343
         }
 
         func contextMenuInteraction(_ interaction: UIContextMenuInteraction,

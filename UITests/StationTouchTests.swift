@@ -11,6 +11,17 @@ final class StationTouchTests: XCTestCase {
     func testHoldingARowShowsItsMenu() { checkHolding("station") }
     func testHoldingTheSignShowsItsMenu() { checkHolding("sign") }
 
+    /// The iPad gives the preview less room than it asked for, and cut what didn't fit.
+    func testThePreviewOfAHeldStationIsWhole() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad)
+        checkPreview()
+    }
+
+    /// The iPhone does too, once it's taller than about two thirds of the screen.
+    func testThePreviewIsWholeWithLargestText() {
+        checkPreview(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+    }
+
     func testTappingTheSignOpensItsStation() {
         let app = openList()
         app.buttons["sign"].firstMatch.tap()
@@ -49,5 +60,21 @@ final class StationTouchTests: XCTestCase {
         XCTAssertTrue(app.buttons["Compartir"].waitForExistence(timeout: 5))
         // The station's page has that button too, so make sure it didn't open.
         XCTAssertFalse(app.descendants(matching: .any)["directions"].firstMatch.exists)
+    }
+
+    private func checkPreview(_ arguments: [String] = []) {
+        let app = openList(arguments)
+        app.buttons["station"].firstMatch.press(forDuration: 1)
+        let preview = app.otherElements["Previsualización"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 5))
+        // It grows into place.
+        sleep(1)
+        // The page inside it: iOS 27 places that and what's written there off screen, and only the preview on it.
+        let room = preview.children(matching: .any).firstMatch.frame
+        let written = preview.descendants(matching: .any).allElementsBoundByIndex.filter { !$0.label.isEmpty }
+        XCTAssertGreaterThan(written.count, 3)
+        for text in written {
+            XCTAssertTrue(room.contains(text.frame), "\(text.label) is cut: \(text.frame) in \(room)")
+        }
     }
 }
