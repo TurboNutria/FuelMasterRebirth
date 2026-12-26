@@ -73,6 +73,22 @@ struct NearbyTests {
         #expect(result.summary?.stationCount == 3)
     }
 
+    /// Near a border the list mixes two provinces; its sign still has to agree with the station's page.
+    @Test func eachProvinceKeepsItsOwnAverageAsTheStationsPageShowsIt() async throws {
+        let madrid = ProvinceID("28"), toledo = ProvinceID("45")
+        let cache = FakeCache(stored: [
+            madrid: [Fixtures.station("M1", diesel: "1.800"), Fixtures.station("M2", diesel: "1.900")],
+            toledo: [Fixtures.station("T1", diesel: "1.500", province: "45"), Fixtures.station("T2", diesel: "1.600", province: "45")],
+        ])
+        let result = try await ObserveNearbyStations(cache: cache, favorites: FakeFavorites())
+            .load(NearbyRequest(provinces: [madrid, toledo], area: .radius(center: sol, meters: 3000), product: .diesel))
+        #expect(result.provinceAverages == [madrid: Decimal(string: "1.85")!, toledo: Decimal(string: "1.55")!])
+        #expect(result.summary?.average == Decimal(string: "1.7"))
+        let page = try await GetStationDetail(cache: cache, favorites: FakeFavorites())
+            .load(StationDetailRequest(stationID: StationID("T1"), product: .diesel, tankSize: 55))
+        #expect(page?.areaAverage == result.provinceAverages[toledo])
+    }
+
     @Test func levelFilterKeepsOnlyCheapStations() async throws {
         let stations = [
             Fixtures.station("cheap", diesel: "1.800"),

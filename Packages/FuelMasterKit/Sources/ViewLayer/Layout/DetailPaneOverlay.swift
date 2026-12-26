@@ -25,5 +25,7 @@ struct DetailPaneOverlay: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: router.presentsDetailBesideMap)
+        // Before the map, like the panel: VoiceOver found the map under a finger on the page.
+        .accessibilitySortPriority(1)
     }
 }

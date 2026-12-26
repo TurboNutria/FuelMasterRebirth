@@ -15,22 +15,23 @@ public struct SettingsScreen: View {
     /// Pages are pushed by value on this stack. A plain `NavigationLink` in the split view's
     /// sidebar went to the detail column instead, over the map with no way back (iPad QA, 2026-11-20).
     @State private var path: [SettingsPage] = []
+    /// How far an iPad window's buttons reach from its edge. The title keeps clear of them by hand, as it
+    /// scrolls: see `besideWindowButtons()`.
+    @State private var windowButtons: CGFloat = 0
+    @Environment(\.isInPanel) private var isInPanel
+    @Environment(\.sidebarCoat) private var sidebarCoat
 
     public var body: some View {
         NavigationStack(path: $path) {
             SettingsList {
-                // The same rounded title as the other tabs. The system large title sat oddly and
-                // pushed things down in the side panel (QA on the Duo, 2026-10-29).
-                Text("Ajustes", bundle: .module)
-                    .font(.screenTitle)
-                    .foregroundStyle(ColorTokens.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.top, 8)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                SettingsSection(Text("Tu coche", bundle: .module), spacingAbove: 24) {
-                    FuelPicker(product: viewModel.settings.product) { product in
+                // The same title as the other tabs, at the same height. The system large title sat oddly
+                // and pushed things down in the side panel (QA on the Duo, 2026-10-29).
+                ScreenTitle(Text("Ajustes", bundle: .module))
+                    .padding(.leading, max(4, windowButtons - Metrics.signMargin))
+                    .frame(minHeight: 48)
+                    .padding(.top, 6)
+                SettingsSection(Text("Tu coche", bundle: .module), spacingAbove: 14) {
+                    FuelRow(product: viewModel.settings.product) { product in
                         Task { await viewModel.select(product) }
                     }
                     TankSizeRow(size: viewModel.settings.tankSize, unit: viewModel.settings.product.unit) { size in
@@ -59,6 +60,9 @@ public struct SettingsScreen: View {
                     }
                 }
             }
+            .fadesAtTop()
+            .screenBackdrop()
+            .onGeometryChange(for: CGFloat.self) { $0.containerCornerInsets.topLeading.width } action: { windowButtons = $0 }
             #if os(iOS)
             .toolbarVisibility(.hidden, for: .navigationBar)
             #endif
@@ -75,6 +79,11 @@ public struct SettingsScreen: View {
                         LegalScreen(viewModel: viewModel)
                     }
                 }
+                .fadesAtTop()
+                .screenBackdrop()
+                // Pushed pages don't inherit it, and would draw a page of their own over the panel.
+                .environment(\.isInPanel, isInPanel)
+                .background { sidebarCoat?.ignoresSafeArea() }
                 // In the split view's sidebar the pushed page got a second panel toggle; the
                 // map's own button already does that.
                 .toolbar(removing: .sidebarToggle)
@@ -114,6 +123,47 @@ struct SettingsPageLink<Label: View>: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// "Combustible  Diésel ⌄". Not a bare picker, which outside a `List` is only as wide as its value,
+/// with room around it: this one opens from the whole row past its name.
+struct FuelRow: View {
+    let product: Product
+    let onSelect: (Product) -> Void
+
+    var body: some View {
+        LabeledContent {
+            Menu {
+                FuelPicker(product: product, onSelect: onSelect)
+            } label: {
+                FuelRowValue(product: product)
+            }
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            // 44 pt to tap, without making the row taller than the others.
+            .padding(.vertical, -6)
+            .accessibilityLabel(Text("Combustible", bundle: .module))
+            .accessibilityValue(Text(product.displayName))
+        } label: {
+            Text("Combustible", bundle: .module).accessibilityHidden(true)
+        }
+    }
+}
+
+private struct FuelRowValue: View {
+    let product: Product
+
+    @Environment(\.accentColors) private var accent
+    /// The side the row puts its value on.
+    @Environment(\.multilineTextAlignment) private var side
+
+    var body: some View {
+        Label { Text(product.displayName) } icon: { Image(systemName: "chevron.down") }
+            .labelStyle(.trailingIcon)
+            .foregroundStyle(accent.tint)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: side == .trailing ? .trailing : .leading)
+            .contentShape(.rect)
     }
 }
 
@@ -187,7 +237,9 @@ struct LanguageRow: View {
             } label: {
                 Text("Idioma", bundle: .module).foregroundStyle(ColorTokens.textPrimary)
             }
+            .contentShape(.rect)
         }
+        .buttonStyle(.plain)
     }
 }
 
@@ -202,29 +254,38 @@ struct ProvincePicker: View {
     @State private var filter = ""
 
     var body: some View {
-        List(filtered) { province in
-            Button {
-                onSelect(province.id)
-                dismiss()
-            } label: {
-                HStack {
-                    Text(province.name).foregroundStyle(ColorTokens.textPrimary)
-                    Spacer()
-                    if province.id == selection {
-                        Image(systemName: "checkmark").foregroundStyle(accent.tint)
-                    }
+        SettingsList {
+            if !filtered.isEmpty {
+                PlateRows(isLazy: true) {
+                    ForEach(filtered) { row($0) }
                 }
+                .padding(.top, 12)
             }
-            .accessibilityAddTraits(province.id == selection ? .isSelected : [])
-            .modifier(SettingsRow(separatorAbove: province.id != filtered.first?.id,
-                                  separatorBelow: province.id != filtered.last?.id))
         }
-        .listStyle(.plain)
-        .environment(\.defaultMinListRowHeight, 0)
-        .scrollContentBackground(.hidden)
-        .background(ColorTokens.background)
         .searchable(text: $filter)
         .navigationTitle(Text("Provincia", bundle: .module))
+        // The welcome would give it a large title, and open the list scrolled past it.
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+    }
+
+    private func row(_ province: Province) -> some View {
+        Button {
+            onSelect(province.id)
+            dismiss()
+        } label: {
+            HStack {
+                Text(province.name).foregroundStyle(ColorTokens.textPrimary)
+                Spacer()
+                if province.id == selection {
+                    Image(systemName: "checkmark").foregroundStyle(accent.tint)
+                }
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(province.id == selection ? .isSelected : [])
     }
 
     private var filtered: [Province] {

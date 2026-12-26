@@ -35,7 +35,14 @@ public enum LevelFilter: String, CaseIterable, Sendable {
 public struct StationListRow: Sendable, Equatable, Identifiable {
     public let summary: StationSummary
     public let hours: HoursSummary
+    /// The average of the station's own province, as on its page.
+    let provinceAverage: Decimal?
     public var id: StationID { summary.id }
+    /// Average minus price: positive is below the average.
+    public var belowAverage: Decimal? { provinceAverage.map { $0 - summary.price.amount } }
+    public var provinceLevel: PriceLevel? {
+        provinceAverage.map { ClassifyPrice()(summary.price.amount, areaAverage: $0) }
+    }
 }
 
 public struct StationListContent: Sendable, Equatable {
@@ -43,6 +50,9 @@ public struct StationListContent: Sendable, Equatable {
     /// The ministry's timestamp of the oldest loaded province, for "Hace 12 min".
     public let pricesDate: Date?
     public let average: Decimal?
+    /// What these rows were loaded with. The screen's own choice changes a moment before they do.
+    public let sort: StationSort
+    public let filter: LevelFilter
 }
 
 /// Gasolineras (Bear note 07, section 5): nearby stations for the chosen fuel, sorted and
@@ -234,11 +244,16 @@ public final class StationListViewModel {
         let moment = now()
         content = StationListContent(
             rows: result.stations.map { summary in
-                StationListRow(summary: summary, hours: HoursText.summary(
-                    for: summary.station.hours, status: summary.openingStatus, at: moment, format: format))
+                StationListRow(
+                    summary: summary,
+                    hours: HoursText.summary(for: summary.station.hours, status: summary.openingStatus, at: moment, format: format),
+                    provinceAverage: result.provinceAverages[summary.station.provinceID]
+                )
             },
             pricesDate: result.freshness?.snapshotDate,
-            average: result.summary?.average
+            average: result.summary?.average,
+            sort: sort,
+            filter: levelFilter
         )
         nearestOutside = result.stations.isEmpty ? await nearestStation(for: request) : nil
     }

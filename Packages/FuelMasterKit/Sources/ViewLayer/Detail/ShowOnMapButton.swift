@@ -18,10 +18,11 @@ struct ShowOnMapButton: View {
                 .labelStyle(.iconOnly)
                 .font(.body.weight(.semibold))
                 // Neutral, like the rest of the bar: orange is kept for "Cómo llegar".
-                .foregroundStyle(ColorTokens.textPrimary)
+                .foregroundStyle(.primary)
         }
-        // The bottom bar colours its glyphs with the tint, not the foreground style.
-        .tint(ColorTokens.textPrimary)
+        // The bottom bar colours its glyphs with the tint, not the foreground style. The system's ink, as
+        // it follows the glass: on iOS 26.0 that turns nearly black over a sign, and ours vanished in it.
+        .tint(.primary)
         .accessibilityIdentifier("showOnMap")
         .accessibilityShowsLargeContentViewer()
     }

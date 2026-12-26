@@ -160,6 +160,31 @@ struct MapViewModelTests {
         #expect(harness.viewModel.state.content?.pins.contains { $0.id.hasSuffix("-new") } == true)
     }
 
+    @Test func aReplacedScreenDoesNotSendTheMapToTheProvince() async {
+        // As the iPad's layout settles at launch, the first map goes while it waits for the user's place.
+        // The one that stays is waiting for it too, so nothing should move in between.
+        let harness = MapHarness(cached: stations, location: FakeLocation(delay: .milliseconds(300)))
+        let first = Task { await harness.viewModel.start() }
+        try? await Task.sleep(for: .milliseconds(50))
+        let second = Task { await harness.viewModel.start() }
+        defer { second.cancel() }
+        first.cancel()
+        await harness.waitUntil { $0.cameraMove != nil }
+        #expect(harness.viewModel.cameraMove?.viewport.center == Fixtures.sol)
+    }
+
+    @Test func theScreenThatStaysStillFallsBackToTheProvince() async {
+        // The same without a location: the map mustn't be left showing all of Spain.
+        let harness = MapHarness(cached: stations, location: FakeLocation(fix: nil), firstFixTimeout: .milliseconds(200))
+        let first = Task { await harness.viewModel.start() }
+        try? await Task.sleep(for: .milliseconds(50))
+        let second = Task { await harness.viewModel.start() }
+        defer { second.cancel() }
+        first.cancel()
+        await harness.waitUntil { $0.cameraMove != nil }
+        #expect(harness.viewModel.cameraMove?.viewport.center == Fixtures.madrid.bounds.center)
+    }
+
     @Test func firstLoadShowsGreyPinsInView() async {
         let harness = MapHarness(remote: stations, remoteDelay: .seconds(5))
         let task = Task { await harness.viewModel.start() }

@@ -15,13 +15,14 @@ public struct StationRow: View {
     let highlight: SearchHighlight?
     /// Off in Favoritos, where every row is one.
     let showsFavoriteStar: Bool
-    /// Off on the price board, where the band's price stands for every row in it.
+    /// Off on the price board and on signs, where one price stands for every row under it.
     let showsPrice: Bool
     let logoSize: CGFloat
 
     @Environment(\.displayFormat) private var format
     @Environment(\.accentColors) private var accent
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.isOnSign) private var isOnSign
 
     public init(_ summary: StationSummary, hours: HoursSummary, change: PriceChange? = nil,
                 highlight: SearchHighlight? = nil, showsFavoriteStar: Bool = true,
@@ -39,17 +40,19 @@ public struct StationRow: View {
         Group {
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 8) {
-                        BoardPrice(amount: summary.price.amount, level: summary.level, size: Metrics.rowPrice)
-                        if let visibleChange { ChangeLabel(change: visibleChange) }
+                    if showsPrice {
+                        HStack(spacing: 8) {
+                            BoardPrice(amount: summary.price.amount, level: summary.level, size: Metrics.rowPrice)
+                            if let visibleChange { ChangeLabel(change: visibleChange) }
+                        }
                     }
                     title
                     HoursLabel(hours)
                     if let distance { Text(distance) }
-                    Text(place(separated: false)).foregroundStyle(ColorTokens.textSecondary)
+                    Text(place(separated: false))
                 }
                 .font(.rowDetail)
-                .foregroundStyle(ColorTokens.textSecondary)
+                .foregroundStyle(detailColor)
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 HStack(spacing: showsPrice ? 16 : 12) {
@@ -81,13 +84,12 @@ public struct StationRow: View {
         HStack(spacing: 4) {
             Text(highlighted(summary.station.name, when: .name))
                 .font(.rowTitle)
-                .foregroundStyle(ColorTokens.textPrimary)
-                .lineLimit(2)
+                .foregroundStyle(isOnSign ? ColorTokens.signText : ColorTokens.textPrimary)
             if summary.isFavorite, showsFavoriteStar {
                 Image(systemName: "star.fill")
                     .font(.caption)
                     // The tint, not the fill: the light orange fill is under 3:1 on the page.
-                    .foregroundStyle(accent.tint)
+                    .foregroundStyle(isOnSign ? ColorTokens.signAmber : accent.tint)
             }
         }
     }
@@ -115,8 +117,10 @@ public struct StationRow: View {
             }
         }
         .font(.rowDetail)
-        .foregroundStyle(ColorTokens.textSecondary)
+        .foregroundStyle(detailColor)
     }
+
+    private var detailColor: Color { isOnSign ? ColorTokens.signSecondary : ColorTokens.textSecondary }
 
     private var hoursAndDistance: some View {
         HStack(spacing: 0) {
@@ -177,18 +181,8 @@ public struct StationRow: View {
 
     /// «Ballenoil. Diésel, 1,859 euros, barata. Abierta 24 horas. A 1,4 kilómetros.»
     private var spokenText: String {
-        let product = String(localized: summary.price.product.displayName)
-        let price = format.priceWithCurrency(summary.price.amount)
-        var parts = [
-            summary.station.name,
-            String(localized: "\(product), \(price), \(summary.level.spokenName)", bundle: .module,
-                   comment: "Row: product, price, level"),
-            HoursLabel(hours).spokenText,
-        ]
-        if let distance { parts.append(String(localized: "A \(distance)", bundle: .module, comment: "Distance from you")) }
-        if let change { parts.append(ChangeLabel(change: change).spokenText) }
-        if summary.isFavorite, showsFavoriteStar { parts.append(String(localized: "Favorita", bundle: .module)) }
-        return parts.joined(separator: ". ")
+        StationSpeech.sentence(summary, level: summary.level, hours: hours, change: change,
+                               isFavorite: summary.isFavorite && showsFavoriteStar, format: format)
     }
 }
 
@@ -214,13 +208,14 @@ extension View {
     }
 }
 
-/// The hairline between rows in Gasolineras and Buscar: one device pixel.
+/// The hairline between rows, on the page and on signs: one device pixel.
 struct RowSeparator: View {
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.isOnSign) private var isOnSign
 
     var body: some View {
         Rectangle()
-            .fill(ColorTokens.separator)
+            .fill(isOnSign ? ColorTokens.signSeparator : ColorTokens.separator)
             .frame(height: 1 / displayScale)
     }
 }

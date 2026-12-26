@@ -44,6 +44,22 @@ struct FavoritesAndSearchTests {
         #expect(result.best == nil)
     }
 
+    @Test func theSignMovesOnWhenItsStationGoesAndATieGoesToTheFirst() async throws {
+        let cache = FakeCache(stored: [madrid: [Fixtures.named("1", "Ballenoil", diesel: "1.859"),
+                                                Fixtures.named("2", "Shell", diesel: "1.859"),
+                                                Fixtures.named("3", "Repsol", diesel: "2.019")]],
+                              freshness: [madrid: Freshness(snapshotDate: now, fetchedAt: now)])
+        let result = try await ObserveFavorites(favorites: FakeFavorites(["3", "1", "2"]), cache: cache)
+            .load(FavoritesRequest(product: .diesel, tankSize: 55))
+        let items = result.items
+        #expect(result.best?.summary.id == StationID("1"))
+        #expect(result.replacing(items: [items[2], items[0], items[1]], tankSize: 55).best?.summary.id == StationID("2"))
+        let left = result.replacing(items: [items[0]], tankSize: 50)
+        #expect(left.best?.summary.id == StationID("3"))
+        #expect(left.best?.fuelCost?.amount == Decimal(string: "100.95"))
+        #expect(result.replacing(items: [], tankSize: 55).best == nil)
+    }
+
     func search(_ text: String, _ scope: SearchScope = .all, cache: FakeCache, remote: FakeRemote = FakeRemote(),
                 municipalities: [Municipality] = []) async throws -> SearchResult {
         let moment = now

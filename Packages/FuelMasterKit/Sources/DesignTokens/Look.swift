@@ -8,6 +8,8 @@ extension EnvironmentValues {
     @Entry public var accentColors = AccentColors.colors(for: .preset(.orange))
     @Entry public var priceScale = PriceScale.trafficLight
     @Entry public var displayFormat = DisplayFormat()
+    /// Set on a price sign, which is dark in light mode too: the labels on it switch to its colours.
+    @Entry public var isOnSign = false
 }
 
 extension Font {

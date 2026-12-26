@@ -16,30 +16,28 @@ struct StackedPanes: View {
     @State private var freeTopInset: CGFloat = 0
 
     var body: some View {
-        VStack(spacing: 0) {
-            MapPane()
-                .environment(\.freeTopInset, freeTopInset)
-                .frame(maxHeight: .infinity)
-                .accessibilityHidden(router.presentsDetailBesideMap && !router.isPanelCollapsed)
-                .overlay(alignment: .top) {
-                    DetailPaneOverlay(edge: .bottom)
-                        .frame(height: max(0, fold.minY))
-                }
-            PanelColumn(router: router)
-                // Clear of the fold itself while it's bent.
-                .padding(.top, fold.height)
-                .frame(height: panelHeight)
-                .frame(height: router.isPanelCollapsed ? 0 : panelHeight, alignment: .top)
-                .clipped()
-                .allowsHitTesting(!router.isPanelCollapsed)
-                .accessibilityHidden(router.isPanelCollapsed)
-        }
-        .background(ColorTokens.background)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
-        // The map spans the top, so its left-hand controls can rise beside the status corner.
-        .onGeometryChange(for: CGFloat.self) { proxy in
-            CollapsiblePanes.freeTopInset(in: proxy, leftWidth: proxy.size.width / 2)
-        } action: { freeTopInset = $0 }
+        MapPane()
+            .environment(\.freeTopInset, freeTopInset)
+            .environment(\.mapCover, EdgeInsets(top: 0, leading: 0, bottom: router.isPanelCollapsed ? 0 : panelHeight, trailing: 0))
+            .accessibilityHidden(router.presentsDetailBesideMap && !router.isPanelCollapsed)
+            .overlay(alignment: .top) {
+                DetailPaneOverlay(edge: .bottom)
+                    .frame(height: max(0, fold.minY))
+            }
+            .overlay {
+                PanelColumn(router: router)
+                    .panelGlass()
+                    .padding(Metrics.panelMargin)
+                    // Clear of the fold itself while it's bent.
+                    .padding(.top, fold.maxY)
+                    .movedAway(router.isPanelCollapsed, by: CGSize(width: 0, height: panelHeight + 80))
+                    .ignoresSafeArea(.container, edges: .bottom)
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+            // The map spans the top, so its left-hand controls can rise beside the status corner.
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                CollapsiblePanes.freeTopInset(in: proxy, leftWidth: proxy.size.width / 2)
+            } action: { freeTopInset = $0 }
     }
 
     private var panelHeight: CGFloat { max(0, height - fold.minY) }

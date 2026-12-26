@@ -11,6 +11,7 @@ struct HistoryChartView: View {
 
     @Environment(\.displayFormat) private var format
     @Environment(\.accentColors) private var accent
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Chart {
@@ -37,8 +38,10 @@ struct HistoryChartView: View {
             if compact {
                 AxisMarks { _ in }
             } else {
-                AxisMarks(values: chart.axisDays) { _ in
-                    AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(format.locale))
+                // A date starts under its day: large, the last one ran over the plate's edge.
+                AxisMarks(values: typeSize.isAccessibilitySize ? chart.axisDays.dropLast() : chart.axisDays) { _ in
+                    AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(format.locale),
+                                   collisionResolution: .greedy(minimumSpacing: 8))
                         .font(.caption2)
                         .foregroundStyle(ColorTokens.textSecondary)
                 }

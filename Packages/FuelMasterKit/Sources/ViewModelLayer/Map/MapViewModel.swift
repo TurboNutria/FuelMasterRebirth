@@ -177,10 +177,7 @@ public final class MapViewModel {
         product = settings.product
         showsUserLocation = await locateUser.status() == .authorized
         // Back from another layout, the new map already opened where the old one was (`openingCamera`).
-        if !hasPlacedCamera {
-            hasPlacedCamera = true
-            await placeInitialCamera(settings: settings)
-        }
+        if !hasPlacedCamera { await placeInitialCamera(settings: settings) }
         await withTaskGroup(of: Void.self) { group in
             group.addTask { await self.watchConnectivity() }
             group.addTask { await self.watchSettings() }
@@ -264,12 +261,22 @@ public final class MapViewModel {
         if await locateUser.status() == .authorized, let fix = await locateUser.firstFix() {
             userLocation = fix
             await remember(fix)
-            move(to: MapViewport(center: fix, latitudeDelta: Self.initialSpan, longitudeDelta: Self.initialSpan))
+            placeCamera(at: MapViewport(center: fix, latitudeDelta: Self.initialSpan, longitudeDelta: Self.initialSpan))
             return
         }
+        // Its screen went while it waited, as when the iPad's layout settles at launch: the screen that
+        // took its place does this. Going on moved the map to the province, now and then for good.
+        guard !Task.isCancelled else { return }
         guard case .bounds(let bounds)? = await resolveArea(province: ResolveArea.province(for: settings))?.area else { return }
         // The province's main area rather than its whole outline, so prices are readable at once.
-        move(to: MapViewport(center: bounds.center, latitudeDelta: 0.3, longitudeDelta: 0.3))
+        placeCamera(at: MapViewport(center: bounds.center, latitudeDelta: 0.3, longitudeDelta: 0.3))
+    }
+
+    /// The map's first position, unless it has got one meanwhile.
+    private func placeCamera(at viewport: MapViewport) {
+        guard !hasPlacedCamera else { return }
+        hasPlacedCamera = true
+        move(to: viewport)
     }
 
     private func move(to viewport: MapViewport) {

@@ -26,6 +26,7 @@ struct TabRootView: View {
         .sheet(isPresented: mapDetailPresented) {
             // Always full height: at half height it showed little more than the name (QA 2026-11-11).
             NavigationStack { DetailPane(presentation: .sheet) }
+                .movesBackdrop()
                 .presentationDetents([.large])
         }
     }

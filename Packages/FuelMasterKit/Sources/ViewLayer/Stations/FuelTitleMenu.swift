@@ -3,11 +3,15 @@ import DomainLayer
 import SwiftUI
 import ViewModelLayer
 
-/// "Diésel ⌄" as the screen's title: the fuel is what the board lists, so it names the screen.
+/// "Diésel ⌄" as the screen's title: the fuel is what the board lists, so it names the screen. On glass
+/// in the bar; in a panel larger and plain, like the other titles there.
 struct FuelTitleMenu: View {
     let product: Product
     let products: [Product]
     let onSelect: (Product) -> Void
+
+    @Environment(\.isInPanel) private var isInPanel
+    @ScaledMetric(relativeTo: .title) private var size: CGFloat = 25
 
     var body: some View {
         Menu {
@@ -15,48 +19,22 @@ struct FuelTitleMenu: View {
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(product.displayName)
-                    .font(.screenTitle)
+                    .font(isInPanel ? .screenTitle : .system(size: size, weight: .bold).width(.condensed))
                     .foregroundStyle(ColorTokens.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Image(systemName: "chevron.down")
-                    .font(.title3.weight(.bold))
+                    .font((isInPanel ? Font.title3 : .subheadline).weight(.bold))
                     .foregroundStyle(.tint)
             }
-            .frame(minHeight: 44)
+            .padding(.horizontal, isInPanel ? 4 : 18)
+            .frame(minHeight: 48)
+            .contentShape(.rect)
         }
         .plainAccentMenu()
+        .barGlass()
         .accessibilityLabel(Text("Combustible", bundle: .module))
         .accessibilityValue(Text(product.displayName))
         .accessibilityAddTraits(.isHeader)
-    }
-}
-
-/// "Más barata ⌄" in the header line, where the segmented control used to sit.
-struct SortMenu: View {
-    @Binding var sort: StationSort
-
-    var body: some View {
-        Menu {
-            Picker(selection: $sort) {
-                Text("Más barata", bundle: .module).tag(StationSort.cheapest)
-                Text("Más cerca", bundle: .module).tag(StationSort.nearest)
-            } label: {
-                Text("Ordenar", bundle: .module)
-            }
-        } label: {
-            // 44 pt tall to tap, though the line it sits in is shorter.
-            label.fontWeight(.medium).frame(minHeight: 44)
-        }
-        .plainAccentMenu()
-        .accessibilityLabel(Text("Ordenar", bundle: .module))
-        .accessibilityValue(label)
-    }
-
-    private var label: Text {
-        switch sort {
-        case .cheapest: Text("Más barata", bundle: .module)
-        case .nearest: Text("Más cerca", bundle: .module)
-        }
     }
 }

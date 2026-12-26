@@ -60,6 +60,7 @@ let package = Package(
             resources: [.copy("Fixtures")]
         ),
         .testTarget(name: "ViewModelLayerTests", dependencies: ["ViewModelLayer", "DomainLayer"]),
+        .testTarget(name: "ViewLayerTests", dependencies: ["ViewLayer", "DesignTokens", "ViewModelLayer", "DomainLayer"]),
     ],
     swiftLanguageModes: [.v6]
 )

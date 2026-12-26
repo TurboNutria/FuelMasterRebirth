@@ -72,9 +72,8 @@ public struct PriceChip: View {
     private var digits: Text {
         let font = size == .regular ? Font.price : .system(.subheadline, weight: .semibold).width(.condensed)
         guard let amount else { return Text(verbatim: "---").font(font) }
-        let text = format.price(amount)
-        let small = Font.system(.caption2, weight: .semibold).width(.condensed)
-        return Text("\(Text(verbatim: String(text.dropLast())).font(font))\(Text(verbatim: String(text.suffix(1))).font(small).baselineOffset(size == .regular ? 5 : 4))")
+        return .raisingLast(format.price(amount), font: font,
+                            last: .system(.caption2, weight: .semibold).width(.condensed), by: size == .regular ? 5 : 4)
     }
 
     /// Fills the small chip's height, inside a thin rim of the price colour.

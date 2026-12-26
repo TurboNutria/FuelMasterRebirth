@@ -13,7 +13,7 @@ struct LegalScreen: View {
 
     var body: some View {
         SettingsList {
-            SettingsSection(Text("Datos", bundle: .module), spacingAbove: 8) {
+            SettingsSection(Text("Datos", bundle: .module), spacingAbove: 12) {
                 Text("Ministerio para la Transición Ecológica y el Reto Demográfico. Licencia CC BY 4.0.", bundle: .module)
                 if let date = viewModel.dataSource?.snapshotDate {
                     LabeledContent {
@@ -27,7 +27,7 @@ struct LegalScreen: View {
                 Link(destination: URL(string: "https://geoportalgasolineras.es")!) {
                     Text("Ver la fuente", bundle: .module)
                 }
-                // A plain list doesn't tint links, so give it the accent as Gasolineras' menus have.
+                // In the accent, like Gasolineras' menus.
                 .foregroundStyle(accent.tint)
             }
             SettingsSection(Text("Aviso", bundle: .module)) {
@@ -39,11 +39,8 @@ struct LegalScreen: View {
             Text(verbatim: "FuelMaster \(Self.version)")
                 .font(.footnote)
                 .foregroundStyle(ColorTokens.textSecondary)
-                .padding(.top, 32)
-                .padding(.bottom, 24)
-                .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
+                .padding(.top, 26)
+                .padding(.horizontal, 20)
         }
         .font(.subheadline)
         .navigationTitle(Text("Fuente y aviso legal", bundle: .module))

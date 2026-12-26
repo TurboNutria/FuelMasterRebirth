@@ -41,13 +41,16 @@ public struct NearbyResult: Sendable, Equatable {
     /// The products at least one station in the requested area sells, whatever the request's
     /// product and levels: the fuel menus offer only these.
     public let availableProducts: Set<Product>
+    /// Each loaded province's own average, which is what a station's page compares its price with.
+    public let provinceAverages: [ProvinceID: Decimal]
 
     public init(stations: [StationSummary], summary: AreaPriceSummary?, freshness: Freshness?,
-                availableProducts: Set<Product> = []) {
+                availableProducts: Set<Product> = [], provinceAverages: [ProvinceID: Decimal] = [:]) {
         self.stations = stations
         self.summary = summary
         self.freshness = freshness
         self.availableProducts = availableProducts
+        self.provinceAverages = provinceAverages
     }
 
     public static let empty = NearbyResult(stations: [], summary: nil, freshness: nil)
@@ -144,6 +147,10 @@ public struct ObserveNearbyStations: Sendable {
                 return (lhs.distance ?? .infinity) < (rhs.distance ?? .infinity)
             }
         }
-        return NearbyResult(stations: summaries, summary: summary, freshness: freshness, availableProducts: available)
+        let averages = Dictionary(grouping: stations, by: \.provinceID).compactMapValues {
+            summarize($0, product: request.product, provinces: request.provinces, snapshotDate: nil)?.average
+        }
+        return NearbyResult(stations: summaries, summary: summary, freshness: freshness, availableProducts: available,
+                            provinceAverages: averages)
     }
 }
