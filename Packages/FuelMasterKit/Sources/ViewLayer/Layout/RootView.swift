@@ -63,6 +63,8 @@ public struct RootView: View {
                 }
             }
         }
+        .modifier(ReviewPrompt(enabled: models.settings.isLoaded && settings.onboardingCompleted
+                               && !(mode == .sideBySide && isTentShape)))
         .tint(accent.tint)
         .environment(\.accentColors, accent)
         .environment(\.priceScale, settings.priceScale)

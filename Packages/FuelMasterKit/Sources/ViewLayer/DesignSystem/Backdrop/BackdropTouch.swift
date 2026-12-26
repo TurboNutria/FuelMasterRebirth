@@ -6,13 +6,17 @@ import UIKit
 /// The finger on the screen, as the pages see it. One for the whole window, in global coordinates,
 /// so a ring that starts on a tab's icon runs out over the page that tab opens.
 @MainActor @Observable final class BackdropTouch {
+    /// Lets a delayed review request detect new interaction without redrawing on each touch.
+    @ObservationIgnored private(set) var touchCount = 0
     /// Whether the pages are still moving from a touch, and so drawn every frame.
     private(set) var isMoving = false
     /// Read on every frame while they are, so it needn't announce its changes.
     @ObservationIgnored private var motion = TouchMotion()
     @ObservationIgnored private var restsAt = Date.now
 
-    func began(at place: CGPoint) {
+    func began(at place: CGPoint, animates: Bool = true) {
+        touchCount += 1
+        guard animates else { return }
         motion.began(at: place, time: Date.now.timeIntervalSinceReferenceDate)
         move()
     }
@@ -92,7 +96,7 @@ private struct TouchWatcher: UIGestureRecognizerRepresentable {
                 // The page holds still with Reduce Motion, and in Low Power Mode, where drawing
                 // every frame is just what to avoid. A touch that never began goes nowhere.
                 let isStill = UIAccessibility.isReduceMotionEnabled || ProcessInfo.processInfo.isLowPowerModeEnabled
-                if !isStill { touch.began(at: place) }
+                touch.began(at: place, animates: !isStill)
             case .moved: touch.moved(to: place)
             default: touch.ended(at: place)
             }
