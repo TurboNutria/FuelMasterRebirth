@@ -117,6 +117,7 @@ public struct MapScreen: View {
                 }
             }
         }
+        .besideWindowButtons()
         .padding(.horizontal, 16)
         .padding(.top, Self.topMargin)
     }

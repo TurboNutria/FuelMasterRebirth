@@ -73,5 +73,6 @@ public struct FavoritesScreen: View {
             FavoritesEditButton(isEditing: $isEditing, isEnabled: viewModel.state.content != nil)
                 .buttonStyle(BarButtonStyle())
         }
+        .besideWindowButtons()
     }
 }

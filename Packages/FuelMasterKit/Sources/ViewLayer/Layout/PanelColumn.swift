@@ -13,6 +13,7 @@ struct PanelColumn: View {
         // switcher.
         VStack(spacing: 0) {
             PanelTabSwitcher(tabs: router.visibleTabs, selection: $router.selectedTab)
+                .besideWindowButtons()
                 // Room above and below: on the open Duo there's no top safe area, so it hugged the
                 // edge and the screen title (QA 2026-10-29).
                 .padding(.horizontal, 16)

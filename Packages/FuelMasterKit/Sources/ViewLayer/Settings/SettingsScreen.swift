@@ -15,6 +15,9 @@ public struct SettingsScreen: View {
     /// Pages are pushed by value on this stack. A plain `NavigationLink` in the split view's
     /// sidebar went to the detail column instead, over the map with no way back (iPad QA, 2026-11-20).
     @State private var path: [SettingsPage] = []
+    /// How far an iPad window's buttons reach from its edge. The title keeps clear of them by hand, as it
+    /// scrolls: see `besideWindowButtons()`.
+    @State private var windowButtons: CGFloat = 0
     @Environment(\.isInPanel) private var isInPanel
     @Environment(\.sidebarCoat) private var sidebarCoat
 
@@ -24,7 +27,7 @@ public struct SettingsScreen: View {
                 // The same title as the other tabs, at the same height. The system large title sat oddly
                 // and pushed things down in the side panel (QA on the Duo, 2026-10-29).
                 ScreenTitle(Text("Ajustes", bundle: .module))
-                    .padding(.leading, 4)
+                    .padding(.leading, max(4, windowButtons - Metrics.signMargin))
                     .frame(minHeight: 48)
                     .padding(.top, 6)
                 SettingsSection(Text("Tu coche", bundle: .module), spacingAbove: 14) {
@@ -57,6 +60,7 @@ public struct SettingsScreen: View {
                     }
                 }
             }
+            .onGeometryChange(for: CGFloat.self) { $0.containerCornerInsets.topLeading.width } action: { windowButtons = $0 }
             #if os(iOS)
             .toolbarVisibility(.hidden, for: .navigationBar)
             #endif

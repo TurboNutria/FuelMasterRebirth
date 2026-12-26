@@ -96,6 +96,7 @@ public struct StationListScreen: View {
             .padding(.horizontal, isInPanel ? -9 : 6)
             .barGlass()
         }
+        .besideWindowButtons()
     }
 
     private var title: ScreenTitle {

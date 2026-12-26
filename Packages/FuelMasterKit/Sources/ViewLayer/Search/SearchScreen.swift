@@ -71,16 +71,14 @@ public struct SearchScreen: View {
         VStack(alignment: .leading, spacing: 8) {
             title
                 .padding(.leading, 4)
-                .frame(minHeight: 48)
+                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                .besideWindowButtons()
             SearchField(text: $viewModel.text, prompt: prompt, isInBar: true)
         }
     }
 
-    private var title: some View {
-        Text("Buscar", bundle: .module)
-            .font(.screenTitle)
-            .foregroundStyle(ColorTokens.textPrimary)
-            .accessibilityAddTraits(.isHeader)
+    private var title: ScreenTitle {
+        ScreenTitle(Text("Buscar", bundle: .module))
     }
 
     /// Todo / Marca / Localidad / C. P. as segments; at accessibility text sizes four segments
