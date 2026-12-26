@@ -4,7 +4,7 @@ import Foundation
 import SwiftUI
 import Testing
 @testable import ViewLayer
-import ViewModelLayer
+@testable import ViewModelLayer
 
 @Suite("Lit signs") @MainActor
 struct SignTests {
@@ -37,6 +37,53 @@ struct SignTests {
                                             street: summary.station.address.street, format: format)
         #expect(inOrder(["La más barata", "Ballenoil", "1,859", PriceLevel.cheap.spokenName, GapLine.text(gap, format: format),
                          HoursLabel(hours).spokenText, format.distance(meters: 1400), "Ronda de Segovia"], in: spoken))
+    }
+
+    /// A name and a street of any length take the lines they need, in both layouts of a row. The Mac doesn't
+    /// enlarge the text, so they're made longer instead.
+    @Test(arguments: [DynamicTypeSize.large, .accessibility5])
+    func longNamesAndStreetsAreWhole(size: DynamicTypeSize) {
+        let name = "Gasolinera Villarejo de Salvanés ", street = "Paseo de Santa María de la Cabeza "
+        for sign in [listSign, favouritesSign] {
+            #expect(height(of: sign(String(repeating: name, count: 8), street), size) >
+                    height(of: sign(String(repeating: name, count: 4), street), size))
+            #expect(height(of: sign(name, String(repeating: street, count: 8)), size) >
+                    height(of: sign(name, String(repeating: street, count: 4)), size))
+        }
+    }
+
+    private func height(of sign: some View, _ size: DynamicTypeSize) -> CGFloat {
+        NSHostingView(rootView: sign.environment(\.dynamicTypeSize, size).frame(width: 300)).fittingSize.height
+    }
+
+    private func listSign(name: String, street: String) -> AnyView {
+        let summary = station(name, street)
+        let sign = CheapestSign(price: summary.price, stations: [StationListRow(summary: summary, hours: hours(of: summary), provinceAverage: nil)],
+                                more: [], belowAverage: nil, level: nil)
+        return AnyView(CheapestSignView(sign: sign, isOpened: false, onOpenRest: {}, onSelect: { _ in }, onToggleFavorite: { _ in }))
+    }
+
+    private func favouritesSign(name: String, street: String) -> AnyView {
+        let summary = station(name, street)
+        let entry = FavoriteEntry(stationID: summary.id, provinceID: summary.station.provinceID, order: 0)
+        return AnyView(FavoriteSign(best: BestFavorite(summary: summary, fuelCost: nil),
+                                    row: FavoriteRow(item: FavoriteSummary(entry: entry, station: summary.station, summary: summary, change: nil),
+                                                     hours: hours(of: summary)), onOpen: {}, onRemove: {}))
+    }
+
+    private func hours(of summary: StationSummary) -> HoursSummary {
+        HoursText.summary(for: summary.station.hours, status: summary.openingStatus, at: SampleData.now, format: DisplayFormat())
+    }
+
+    /// The first sample under another name and street.
+    private func station(_ name: String, _ street: String) -> StationSummary {
+        let sample = SampleData.summaries[0], old = sample.station
+        let address = Address(street: street, postcode: old.address.postcode, locality: old.address.locality,
+                              municipality: old.address.municipality, province: old.address.province)
+        let station = Station(id: old.id, name: name, address: address, coordinate: old.coordinate, roadSide: old.roadSide,
+                              hours: old.hours, provinceID: old.provinceID, municipalityID: old.municipalityID, prices: old.prices)
+        return StationSummary(station: station, price: sample.price, level: sample.level, distance: sample.distance,
+                              openingStatus: sample.openingStatus, isFavorite: sample.isFavorite)
     }
 }
 

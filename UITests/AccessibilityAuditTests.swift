@@ -172,7 +172,10 @@ final class AccessibilityAuditTests: XCTestCase {
                 print("AUDIT UNDER A BAR \(self.name) | \(element.label)")
                 return true
             }
-            return self.contrast(of: element) >= 4.5 || self.report(issue)
+            let contrast = self.contrast(of: element)
+            guard contrast >= 4.5 else { return self.report(issue) }
+            print("AUDIT READS AT \(contrast.formatted(.number.precision(.fractionLength(1)))) \(self.name) | \(element.label)")
+            return true
         }
         try app.performAccessibilityAudit(for: .all.subtracting(.contrast)) { issue in
             if let element = issue.element, self.isMapKits(element) { return true }

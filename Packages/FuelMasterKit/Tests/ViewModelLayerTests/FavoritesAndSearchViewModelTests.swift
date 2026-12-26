@@ -51,6 +51,19 @@ struct FavoritesViewModelTests {
         task.cancel()
     }
 
+    @Test func movingOneOfTwoAtTheSamePriceChangesTheSign() async throws {
+        let harness = FavoritesHarness(cached: [Fixtures.branded("1", "Ballenoil", diesel: "1.859"),
+                                                Fixtures.branded("2", "Shell", diesel: "1.859")])
+        try await favourite(["1", "2"], in: harness)
+        let task = Task { await harness.viewModel.start() }
+        await harness.waitUntil { $0.state.content != nil }
+        #expect(harness.viewModel.state.content?.bestRow?.id == StationID("1"))
+
+        await harness.viewModel.move(from: 1, to: 0)
+        #expect(harness.viewModel.state.content?.bestRow?.id == StationID("2"))
+        task.cancel()
+    }
+
     @Test func favouriteInAnUnloadedProvinceLoadsIt() async throws {
         let harness = FavoritesHarness(remote: stations)
         try await favourite(["2"], in: harness)

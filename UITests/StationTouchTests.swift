@@ -40,8 +40,15 @@ final class StationTouchTests: XCTestCase {
     /// Rows fade out under the bar, and a tap between its two pieces of glass would open one unseen.
     func testATapBetweenTheBarsPiecesOpensNothing() {
         let app = openList()
-        app.swipeUp()
-        app.otherElements["topBar"].coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.5)).tap()
+        // The first row: rows that have scrolled off are gone from the tree, and any other would change places.
+        let bar = app.otherElements["topBar"], row = app.buttons["station"].firstMatch
+        // Held at the end, so that it stays there.
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0, thenDragTo: bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)),
+                   withVelocity: .default, thenHoldForDuration: 0.5)
+        let gap = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.5))
+        XCTAssertTrue(row.frame.contains(gap.screenPoint), "The row at \(row.frame) isn't under \(gap.screenPoint)")
+        gap.tap()
         XCTAssertFalse(app.descendants(matching: .any)["directions"].firstMatch.waitForExistence(timeout: 2))
     }
 
