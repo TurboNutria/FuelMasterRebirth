@@ -57,7 +57,7 @@ extension PinMap {
                         guard annotation.pin != pin else { continue }
                         annotation.pin = pin
                         annotation.coordinate = pin.coordinate.location
-                        if let view = mapView.view(for: annotation) { configure(view, for: annotation) }
+                        if let view = mapView.view(for: annotation) { configure(view, for: annotation, on: mapView) }
                     } else {
                         let annotation = PinAnnotation(pin)
                         annotations[pin.id] = annotation
@@ -71,13 +71,13 @@ extension PinMap {
 
             if isRestyled {
                 for annotation in annotations.values {
-                    if let view = mapView.view(for: annotation) { configure(view, for: annotation) }
+                    if let view = mapView.view(for: annotation) { configure(view, for: annotation, on: mapView) }
                 }
             } else if previousHighlight != highlightedID {
                 for id in [previousHighlight, highlightedID].compactMap(\.self) {
                     guard let annotation = annotations[StationPin.stationPinID(id)],
                           let view = mapView.view(for: annotation) else { continue }
-                    configure(view, for: annotation)
+                    configure(view, for: annotation, on: mapView)
                     if id == highlightedID { pop(view) }
                 }
             }
@@ -88,7 +88,7 @@ extension PinMap {
             return summary.id == highlightedID
         }
 
-        private func configure(_ view: MKAnnotationView, for annotation: PinAnnotation) {
+        private func configure(_ view: MKAnnotationView, for annotation: PinAnnotation, on mapView: MKMapView) {
             let isHighlighted = isHighlighted(annotation.pin)
             let image = image(for: annotation.pin, isHighlighted: isHighlighted)
             view.image = image
@@ -99,15 +99,25 @@ extension PinMap {
             view.zPriority = isHighlighted ? .max : .defaultUnselected
             let label = annotation.pin.accessibilityText(format: environment.displayFormat)
             #if canImport(UIKit)
-            view.isAccessibilityElement = true
             view.accessibilityLabel = label
             view.accessibilityTraits = .button
+            setReach(of: view, for: annotation, on: mapView)
             #else
             view.setAccessibilityElement(true)
             view.setAccessibilityLabel(label)
             view.setAccessibilityRole(.button)
             #endif
         }
+
+        #if canImport(UIKit)
+        /// VoiceOver passes over the pins under the sidebar, which can be neither seen nor touched.
+        private func setReach(of view: MKAnnotationView, for annotation: PinAnnotation, on mapView: MKMapView) {
+            let place = mapView.convert(annotation.coordinate, toPointTo: mapView)
+            view.isAccessibilityElement = mapView.visiblePart.contains(place)
+            // On iOS 27 UI tests also see what isn't an accessibility element; this tells them apart.
+            view.accessibilityIdentifier = view.isAccessibilityElement ? "pin" : nil
+        }
+        #endif
 
         /// The large pin springs up when its station is selected.
         private func pop(_ view: MKAnnotationView) {
@@ -150,6 +160,7 @@ extension PinMap {
                 MainActor.assumeIsolated {
                     guard let self, let mapView else { return nil }
                     let views = self.visibleByPrice(on: mapView).compactMap { mapView.view(for: $0) }
+                        .filter(\.isAccessibilityElement)
                     let current = (predicate.currentItem.targetElement as? MKAnnotationView).flatMap { views.firstIndex(of: $0) }
                     let next: Int
                     switch predicate.searchDirection {
@@ -199,8 +210,15 @@ extension PinMap {
         }
 
         func reportViewport(of mapView: MKMapView) {
-            guard mapView.bounds.width > 0, mapView.bounds.height > 0 else { return }
-            onViewportChange(MapViewport(mapView.region), mapView.bounds.width,
+            // The size, which goes below zero when the margins don't fit; a rectangle's width never does.
+            let visible = mapView.visiblePart.size
+            guard visible.width > 0, visible.height > 0 else { return }
+            #if canImport(UIKit)
+            for annotation in annotations.values {
+                if let view = mapView.view(for: annotation) { setReach(of: view, for: annotation, on: mapView) }
+            }
+            #endif
+            onViewportChange(MapViewport(mapView.region), visible.width,
                              mapView.camera.centerCoordinateDistance / mapView.bounds.height)
         }
 
@@ -215,7 +233,7 @@ extension PinMap {
             // Nil keeps MapKit's own view for the user's location.
             guard let annotation = annotation as? PinAnnotation else { return nil }
             let view = mapView.dequeueReusableAnnotationView(withIdentifier: Self.reuseIdentifier, for: annotation)
-            configure(view, for: annotation)
+            configure(view, for: annotation, on: mapView)
             return view
         }
 

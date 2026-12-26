@@ -1,16 +1,16 @@
 import SwiftUI
 
 /// What every page is drawn on: car paint under the forecourt's lights, shaded by the GPU (see
-/// `Backdrop.metal`).
+/// `Backdrop.metal`). And the light of the same evening on the glass of a panel.
 enum Chapa {
+    /// The whole page.
     /// - Parameters:
-    ///   - page: the whole page, in the space of the view being filled.
-    ///   - scroll: how far the page has scrolled.
-    ///   - sign: the lit sign on the page, if it has one, in the same space.
-    ///   - touch: how the page gives way to a finger, in the same space.
-    static func shader(page: CGRect, scroll: CGFloat, isDark: Bool, sign: CGRect?, touch: TouchMotion.Pose) -> Shader {
+    ///   - scroll: how far it has scrolled.
+    ///   - sign: the lit sign on it, if it has one, in the page's own space.
+    ///   - touch: how it gives way to a finger, in the same space.
+    static func page(size: CGSize, scroll: CGFloat, isDark: Bool, sign: CGRect?, touch: TouchMotion.Pose) -> Shader {
         ShaderLibrary.bundle(.module).bodywork(
-            .float4(page.minX, page.minY, page.width, page.height),
+            .float4(0, 0, size.width, size.height),
             .float(scroll),
             .float(isDark ? 1 : 0),
             sign.map { .float4($0.midX, $0.midY, $0.width / 2, $0.height / 2) } ?? .float4(0, 0, 0, 0),
@@ -20,10 +20,23 @@ enum Chapa {
         )
     }
 
-    /// Builds the GPU program ahead of the first page, which would otherwise wait for it.
+    /// The coat on a panel's glass (see `PanelCoat`), with the touch in the panel's own space.
+    static func coat(size: CGSize, thickness: Double, isDark: Bool, touch: TouchMotion.Pose) -> Shader {
+        ShaderLibrary.bundle(.module).coat(
+            .float4(0, 0, size.width, size.height),
+            .float(isDark ? 1 : 0),
+            .float(thickness),
+            .float3(touch.finger.x, touch.finger.y, touch.press),
+            .float2(touch.wake),
+            touch.ringsArgument
+        )
+    }
+
+    /// Builds the GPU programs ahead of the first page and panel, which would otherwise wait for them.
     static func prepare() async {
-        try? await shader(page: CGRect(x: 0, y: 0, width: 402, height: 874), scroll: 0, isDark: false, sign: nil,
-                          touch: TouchMotion.Pose()).compile(as: .shapeStyle)
+        let size = CGSize(width: 402, height: 874), touch = TouchMotion.Pose()
+        try? await page(size: size, scroll: 0, isDark: false, sign: nil, touch: touch).compile(as: .shapeStyle)
+        try? await coat(size: size, thickness: 1, isDark: false, touch: touch).compile(as: .shapeStyle)
     }
 
     /// `-FMFlatPage YES` draws pages flat, for the accessibility audits: Xcode measures text

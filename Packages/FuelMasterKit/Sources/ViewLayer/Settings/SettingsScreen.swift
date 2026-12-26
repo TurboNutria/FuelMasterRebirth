@@ -15,6 +15,8 @@ public struct SettingsScreen: View {
     /// Pages are pushed by value on this stack. A plain `NavigationLink` in the split view's
     /// sidebar went to the detail column instead, over the map with no way back (iPad QA, 2026-11-20).
     @State private var path: [SettingsPage] = []
+    @Environment(\.isInPanel) private var isInPanel
+    @Environment(\.sidebarCoat) private var sidebarCoat
 
     public var body: some View {
         NavigationStack(path: $path) {
@@ -71,6 +73,9 @@ public struct SettingsScreen: View {
                         LegalScreen(viewModel: viewModel)
                     }
                 }
+                // Pushed pages don't inherit it, and would draw a page of their own over the panel.
+                .environment(\.isInPanel, isInPanel)
+                .background { sidebarCoat?.ignoresSafeArea() }
                 // In the split view's sidebar the pushed page got a second panel toggle; the
                 // map's own button already does that.
                 .toolbar(removing: .sidebarToggle)

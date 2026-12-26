@@ -29,6 +29,9 @@ struct SplitRootView: View {
             } else {
                 NavigationSplitView(columnVisibility: columnVisibility) {
                     PanelColumn(router: router)
+                        // The system's sidebar is the glass, over the map.
+                        .background { PanelCoat.sidebar.ignoresSafeArea() }
+                        .environment(\.sidebarCoat, .sidebar)
                         .navigationSplitViewColumnWidth(min: 340, ideal: 380, max: 440)
                         .toolbar(removing: .sidebarToggle)
                 } detail: {

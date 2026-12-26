@@ -9,7 +9,7 @@ import UIKit
     /// Whether the pages are still moving from a touch, and so drawn every frame.
     private(set) var isMoving = false
     /// Read on every frame while they are, so it needn't announce its changes.
-    @ObservationIgnored private(set) var motion = TouchMotion()
+    @ObservationIgnored private var motion = TouchMotion()
     @ObservationIgnored private var restsAt = Date.now
 
     func began(at place: CGPoint) {
@@ -27,6 +27,13 @@ import UIKit
         guard motion.isDown else { return }
         motion.ended(at: place, time: Date.now.timeIntervalSinceReferenceDate)
         move()
+    }
+
+    /// How the pages give way in the frame due at `date`. The last frame, which brings them to rest, shows
+    /// them as they are now instead: after something held the app up, its date can be from when the finger
+    /// was still down, and the pages would stay like that.
+    func pose(at date: Date) -> TouchMotion.Pose {
+        motion.pose(at: (isMoving ? date : .now).timeIntervalSinceReferenceDate)
     }
 
     /// Keeps the pages moving until this touch has settled; then nothing is drawn until the next.

@@ -20,6 +20,24 @@ struct PageContrastTests {
         }
     }
 
+    /// The iPad's side panel is the system's glass over the map. Without its coat, this is the darkest
+    /// that glass got by day and the lightest by night, on iPadOS 27.2: over the ocean seen from afar,
+    /// and over the orange and the blue of the price heat map. By night the map alone is always milder,
+    /// as is iPadOS 26.5.
+    @Test(arguments: [ColorScheme.light, .dark], [false, true])
+    func everythingWrittenOnTheSidePanelReads(scheme: ColorScheme, onPlate: Bool) throws {
+        let glasses: [UInt32] = scheme == .dark ? [0x5C4339, 0x464955] : [0x84E3FD, 0xE2C3C1, 0xB7C9E9]
+        for glass in glasses {
+            let panel = try PageProbe.shared.luminance(in: scheme, plate: onPlate ? ColorTokens.plate : nil,
+                                                       panel: (.sidebar, Color(hex: glass)))
+            for (name, ink) in Ink.onPage {
+                let light = ink.luminance(in: scheme)
+                let ratio = min(contrast(light, panel.lowerBound), contrast(light, panel.upperBound))
+                #expect(ratio >= 4.5, "\(name) \(ratio)")
+            }
+        }
+    }
+
     /// A cell lies on the page or on a plate: the search field in a panel, the calendar's chosen day.
     @Test(arguments: [ColorScheme.light, .dark], [false, true])
     func everythingWrittenOnACellReads(scheme: ColorScheme, onPlate: Bool) throws {

@@ -26,6 +26,7 @@ struct StackedPanes: View {
                         .frame(height: max(0, fold.minY))
                 }
             PanelColumn(router: router)
+                .screenBackdrop()
                 // Clear of the fold itself while it's bent.
                 .padding(.top, fold.height)
                 .frame(height: panelHeight)

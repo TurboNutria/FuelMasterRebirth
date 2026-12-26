@@ -4,7 +4,7 @@ using namespace metal;
 // The page's background (see `ScreenBackdrop`), drawn by SwiftUI as a fill.
 //
 //   position  the pixel, in points
-//   bounds    the whole page, which can be larger than the view being filled: x, y, width, height
+//   bounds    the whole page: x, y, width, height
 //   scroll    how far the page has scrolled, in points
 //   dark      0 in light mode, 1 in dark
 //   sign      the lit sign's centre, then half its width and height; zero when there's none
@@ -149,4 +149,20 @@ float3 dusk(float3 above, float3 middle, float3 below, float height) {
     night += surface.prism * float3(0.07, 0.00, -0.09);
 
     return dithered(legible(lit(mix(day, night, dark), q, sign, page), dark), position);
+}
+
+// The side panel's glass. A coat of the page's colour keeps the map underneath from troubling the text;
+// by day it's paler than the page, so it can be thinner. Where it's touched, the coat takes the colour
+// of the sky at that height.
+[[stitchable]] half4 coat(float2 position, float4 bounds, float dark, float thickness,
+                          float3 finger, float2 wake, device const float *rings, int ringCount) {
+    Surface surface = touched(position, finger, wake, rings, ringCount);
+    float height = saturate((position.y - bounds.y) / bounds.w), light = saturate(surface.light);
+    float3 day = mix(float3(0.983, 0.979, 0.969), dusk(float3(0.640, 0.890, 1.000), float3(1.000, 0.865, 0.930), float3(1.000, 0.860, 0.620), height), 0.95 * light);
+    day += surface.prism * float3(0.10, 0.00, -0.12);
+    float3 night = float3(0.110, 0.106, 0.098) + dusk(float3(0.020, 0.125, 0.330), float3(0.170, 0.055, 0.200), float3(0.260, 0.120, 0.005), height) * light;
+    night += surface.prism * float3(0.07, 0.00, -0.09);
+    // It turns solid before its colour darkens, or the text dips under 4.5:1 on the way.
+    float alpha = mix(thickness, 1.0, saturate(4 * light));
+    return half4(half3(legible(mix(day, night, dark), dark)) * alpha, alpha);
 }

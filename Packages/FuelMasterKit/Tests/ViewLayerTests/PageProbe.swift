@@ -1,10 +1,11 @@
 import Metal
 import SwiftUI
 import Testing
+@testable import ViewLayer
 
-/// Draws Chapa from the app's own shader, with fingers and rings all over it, and answers with the
-/// darkest and the lightest it gets. The GPU does the comparing too: reading 760 pages back pixel
-/// by pixel takes a debug build minutes.
+/// Draws Chapa, or the coat on a panel's glass, from the app's own shader, with fingers and rings all
+/// over it, and answers with the darkest and the lightest it gets. The GPU does the comparing too:
+/// reading 760 pages back pixel by pixel takes a debug build minutes.
 @MainActor final class PageProbe {
     static var shared: PageProbe {
         get throws { try made.get() }
@@ -19,15 +20,24 @@ import Testing
     /// Laid out like the kernel's `Input`.
     private struct Input {
         var bounds: SIMD4<Float>, sign: SIMD4<Float>, finger: SIMD4<Float>, plate: SIMD4<Float>
+        /// The glass under a panel's coat, with how thick the coat is as its fourth number. Zero for a page.
+        var glass: SIMD4<Float>
         var wake: SIMD2<Float>, scroll: Float, dark: Float, rings: Int32, unused: SIMD3<Int32> = .zero
     }
 
     private static let kernel = """
 
-    struct Input { float4 bounds, sign, finger, plate; float2 wake; float scroll, dark; int rings; int3 unused; };
+    struct Input { float4 bounds, sign, finger, plate, glass; float2 wake; float scroll, dark; int rings; int3 unused; };
     kernel void probe(uint2 id [[thread_position_in_grid]], constant Input &in [[buffer(0)]],
                       device const float *rings [[buffer(1)]], device atomic_uint *range [[buffer(2)]]) {
-        float3 page = float3(bodywork(float2(id) + 0.5, in.bounds, in.scroll, in.dark, in.sign, in.finger.xyz, in.wake, rings, in.rings).rgb);
+        float2 position = float2(id) + 0.5;
+        float3 page;
+        if (in.glass.a > 0) {
+            float4 thin = float4(coat(position, in.bounds, in.dark, in.glass.a, in.finger.xyz, in.wake, rings, in.rings));
+            page = thin.rgb + in.glass.rgb * (1 - thin.a);
+        } else {
+            page = float3(bodywork(position, in.bounds, in.scroll, in.dark, in.sign, in.finger.xyz, in.wake, rings, in.rings).rgb);
+        }
         // As the screen shows it, in 8 bits, with the plate over it.
         float3 seen = rint(mix(saturate(page), in.plate.rgb, in.plate.a) * 255) / 255;
         uint light = uint(luminance(linearized(seen)) * 1e8);
@@ -46,13 +56,21 @@ import Testing
         pipeline = try device.makeComputePipelineState(function: #require(library.makeFunction(name: "probe")))
     }
 
-    /// The page's darkest and lightest relative luminance, with `plate` over it if there is one.
-    func luminance(in scheme: ColorScheme, plate: Color?) throws -> ClosedRange<Double> {
+    /// The page's darkest and lightest relative luminance, with `plate` over it if there is one. For a
+    /// panel, its coat's over glass of that colour.
+    func luminance(in scheme: ColorScheme, plate: Color?,
+                   panel: (coat: PanelCoat, glass: Color)? = nil) throws -> ClosedRange<Double> {
         let range = try #require(device.makeBuffer(bytes: [UInt32.max, 0], length: 8))
         let fill = plate?.resolved(in: scheme)
-        // A phone's page with its sign, the same scrolled away, an iPad's, and a side panel.
-        let pages: [(size: SIMD2<Float>, scroll: Float, hasSign: Bool)] =
-            [([402, 874], 0, true), ([402, 874], 600, false), ([1032, 1376], 0, true), ([420, 1376], 0, false)]
+        let glass = panel.map { panel -> SIMD4<Float> in
+            let color = panel.glass.resolved(in: scheme)
+            return [color.red, color.green, color.blue, Float(scheme == .dark ? panel.coat.dark : panel.coat.light)]
+        }
+        // A phone's page with its sign, the same scrolled away, an iPad's and the one beside its map. Or
+        // an iPad's side panel.
+        let pages: [(size: SIMD2<Float>, scroll: Float, hasSign: Bool)] = panel == nil
+            ? [([402, 874], 0, true), ([402, 874], 600, false), ([1032, 1376], 0, true), ([340, 1376], 0, true)]
+            : [([320, 1334], 0, false)]
         let commands = try #require(queue.makeCommandBuffer()), encoder = try #require(commands.makeComputeCommandEncoder())
         encoder.setComputePipelineState(pipeline)
         encoder.setBuffer(range, offset: 0, index: 2)
@@ -60,8 +78,8 @@ import Testing
             let sign: SIMD4<Float> = page.hasSign ? [page.size.x / 2, 262, page.size.x / 2 - 20, 90] : .zero
             for touch in Touch.all(on: page.size) {
                 var input = Input(bounds: [0, 0, page.size.x, page.size.y], sign: sign, finger: SIMD4(touch.finger, 0),
-                                  plate: fill.map { [$0.red, $0.green, $0.blue, $0.opacity] } ?? .zero, wake: touch.wake,
-                                  scroll: page.scroll, dark: scheme == .dark ? 1 : 0, rings: Int32(touch.rings.count))
+                                  plate: fill.map { [$0.red, $0.green, $0.blue, $0.opacity] } ?? .zero, glass: glass ?? .zero,
+                                  wake: touch.wake, scroll: page.scroll, dark: scheme == .dark ? 1 : 0, rings: Int32(touch.rings.count))
                 encoder.setBytes(&input, length: MemoryLayout<Input>.stride, index: 0)
                 encoder.setBytes(touch.rings, length: touch.rings.count * MemoryLayout<Float>.stride, index: 1)
                 encoder.dispatchThreads(MTLSize(width: Int(page.size.x), height: Int(page.size.y), depth: 1),

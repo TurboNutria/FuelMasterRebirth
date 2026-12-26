@@ -64,6 +64,7 @@ public struct SearchScreen: View {
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.immediately)
+        .takesKeyboardFocus()
     }
 
     private var bar: some View {

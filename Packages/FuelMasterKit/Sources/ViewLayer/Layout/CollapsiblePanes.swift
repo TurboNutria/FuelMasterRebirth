@@ -20,6 +20,7 @@ struct CollapsiblePanes: View {
     var body: some View {
         HStack(spacing: 0) {
             PanelColumn(router: router)
+                .screenBackdrop()
                 .frame(width: panelWidth)
                 .frame(width: router.isPanelCollapsed ? 0 : panelWidth, alignment: .trailing)
                 .clipShape(PaneClip(isOpen: !router.isPanelCollapsed))

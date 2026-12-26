@@ -1,4 +1,4 @@
-import CoreGraphics
+import Foundation
 import Testing
 @testable import ViewLayer
 
@@ -36,6 +36,16 @@ struct TouchMotionTests {
         let settled = motion.pose(at: 0.5 + TouchMotion.settling)
         #expect(settled.rings.isEmpty)
         #expect(abs(settled.press) < 0.01)
+    }
+
+    /// The keyboard's first appearance can hold the app up for longer than a touch takes to settle.
+    @Test @MainActor func aPageHeldUpMidTouchStillComesToRest() async throws {
+        let touch = BackdropTouch()
+        touch.began(at: place)
+        touch.ended(at: place)
+        let lastFrame = Date.now + 0.1
+        while touch.isMoving { try await Task.sleep(for: .seconds(0.05)) }
+        #expect(abs(touch.pose(at: lastFrame).press) < 0.01)
     }
 
     @Test func aFingerThatNeverLandedDoesNothing() {

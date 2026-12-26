@@ -3,7 +3,8 @@ import DomainLayer
 import SwiftUI
 import ViewModelLayer
 
-/// The left panel of the two larger layouts: a glass tab switcher above the selected screen.
+/// The left panel of the two larger layouts: a tab switcher above the selected screen. It draws no
+/// background: each layout puts its own under it.
 struct PanelColumn: View {
     @Bindable var router: AppRouter
 
@@ -14,12 +15,13 @@ struct PanelColumn: View {
             PanelTabSwitcher(tabs: router.visibleTabs, selection: $router.selectedTab)
                 // Room above and below: on the open Duo there's no top safe area, so it hugged the
                 // edge and the screen title (QA 2026-10-29).
-                .padding(.horizontal, Metrics.screenMargin)
+                .padding(.horizontal, 16)
                 .padding(.top, 16)
                 .padding(.bottom, 12)
             TabContent(tab: router.selectedTab)
         }
         .environment(\.isInPanel, true)
-        .screenBackdrop()
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("panel")
     }
 }

@@ -2,10 +2,11 @@ import XCTest
 
 @MainActor
 extension XCTestCase {
-    /// Launches the app in Spanish on Gasolineras, past the welcome.
+    /// Launches the app in Spanish on Gasolineras, past the welcome, with the iPad's panel open.
     func launch(_ arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-FMSkipOnboarding", "YES", "-FMInitialTab", "list", "-AppleLanguages", "(es)"] + arguments
+        app.launchArguments = ["-FMSkipOnboarding", "YES", "-FMInitialTab", "list", "-isPanelCollapsed", "NO",
+                               "-AppleLanguages", "(es)"] + arguments
         app.launch()
         return app
     }

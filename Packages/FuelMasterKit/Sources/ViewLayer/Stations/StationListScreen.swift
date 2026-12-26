@@ -81,6 +81,7 @@ public struct StationListScreen: View {
                 .padding(.horizontal, Metrics.screenMargin)
                 .padding(.bottom, 96)
         }
+        .takesKeyboardFocus()
     }
 
     private var bar: some View {

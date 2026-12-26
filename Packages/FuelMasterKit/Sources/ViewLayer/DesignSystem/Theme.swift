@@ -11,6 +11,9 @@ extension EnvironmentValues {
     @Entry var freeTopInset: CGFloat = 0
     /// Inside the panel beside the map, where signs are smaller and nothing is glass on glass.
     @Entry var isInPanel = false
+    /// The coat on the iPad's sidebar. Pages pushed there slide over the whole column and hide it, so
+    /// they bring their own. Nil elsewhere.
+    @Entry var sidebarCoat: PanelCoat?
 }
 
 /// Type styles from the canvas "Fundamentos". Everything scales with Dynamic Type.
