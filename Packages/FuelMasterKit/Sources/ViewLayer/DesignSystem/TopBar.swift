@@ -36,6 +36,15 @@ extension View {
             }
     }
 
+    /// The same fade for a page whose title scrolls away or sits in the system's bar: what scrolls is gone
+    /// by the status bar, that bar or the panel's tab switcher. The system lets large text through behind
+    /// the title or, on iOS 27, cuts the rows off with a bar in a colour of its own; under the switcher
+    /// nothing faded them. The page leaves `UnderBar.fade` free at its top.
+    func fadesAtTop() -> some View {
+        mask { UnderBar(clearTo: 0) }
+            .scrollEdgeEffectHidden(true, for: .top)
+    }
+
     /// The glass of a control in the bar. In a panel there's none: the panel is the glass.
     func barGlass() -> some View { modifier(BarGlass()) }
 

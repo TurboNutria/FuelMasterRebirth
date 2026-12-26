@@ -13,7 +13,7 @@ struct LegalScreen: View {
 
     var body: some View {
         SettingsList {
-            SettingsSection(Text("Datos", bundle: .module), spacingAbove: 8) {
+            SettingsSection(Text("Datos", bundle: .module), spacingAbove: 12) {
                 Text("Ministerio para la Transición Ecológica y el Reto Demográfico. Licencia CC BY 4.0.", bundle: .module)
                 if let date = viewModel.dataSource?.snapshotDate {
                     LabeledContent {

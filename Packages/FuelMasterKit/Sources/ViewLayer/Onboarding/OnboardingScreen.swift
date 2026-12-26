@@ -28,6 +28,7 @@ public struct OnboardingScreen: View {
             }
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .fadesAtTop()
             .screenBackdrop()
             .toolbar {
                 if viewModel.step != .welcome {
@@ -35,6 +36,7 @@ public struct OnboardingScreen: View {
                         Button(action: viewModel.back) {
                             Label { Text("Atrás", bundle: .module) } icon: { Image(systemName: "chevron.left") }
                         }
+                        .tint(ColorTokens.textPrimary)
                     }
                 }
             }
@@ -191,7 +193,7 @@ struct FuelStep: View {
                     .foregroundStyle(ColorTokens.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
+                    .padding(.top, 12)
                     .padding(.horizontal, 4)
                 SettingsSection(nil, spacingAbove: 14) {
                     ForEach(Product.allCases) { product in

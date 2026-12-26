@@ -49,6 +49,7 @@ public struct FavoritesScreen: View {
                 .listRowInsets(EdgeInsets(top: 0, leading: Metrics.screenMargin, bottom: 0, trailing: Metrics.screenMargin))
                 .listRowSeparator(.hidden)
             }
+            .fadesAtTop()
             .screenBackdrop()
         }
     }

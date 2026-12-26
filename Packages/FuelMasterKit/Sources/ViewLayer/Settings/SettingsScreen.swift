@@ -60,6 +60,8 @@ public struct SettingsScreen: View {
                     }
                 }
             }
+            .fadesAtTop()
+            .screenBackdrop()
             .onGeometryChange(for: CGFloat.self) { $0.containerCornerInsets.topLeading.width } action: { windowButtons = $0 }
             #if os(iOS)
             .toolbarVisibility(.hidden, for: .navigationBar)
@@ -77,6 +79,8 @@ public struct SettingsScreen: View {
                         LegalScreen(viewModel: viewModel)
                     }
                 }
+                .fadesAtTop()
+                .screenBackdrop()
                 // Pushed pages don't inherit it, and would draw a page of their own over the panel.
                 .environment(\.isInPanel, isInPanel)
                 .background { sidebarCoat?.ignoresSafeArea() }
@@ -255,11 +259,15 @@ struct ProvincePicker: View {
                 PlateRows(isLazy: true) {
                     ForEach(filtered) { row($0) }
                 }
-                .padding(.top, 8)
+                .padding(.top, 12)
             }
         }
         .searchable(text: $filter)
         .navigationTitle(Text("Provincia", bundle: .module))
+        // The welcome would give it a large title, and open the list scrolled past it.
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
     }
 
     private func row(_ province: Province) -> some View {

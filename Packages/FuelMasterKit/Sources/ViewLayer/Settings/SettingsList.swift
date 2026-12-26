@@ -1,8 +1,9 @@
 import DesignTokens
 import SwiftUI
 
-/// The page shared by Ajustes, Apariencia, Fuente y aviso legal and the welcome fuel list: rows on
-/// see-through plates. Not a `List`, which draws its own backgrounds and hairlines.
+/// Rows on see-through plates, for Ajustes, its pages and the welcome's lists. Not a `List`, which draws
+/// its own backgrounds and hairlines. It leaves the page to whoever shows it: the welcome's is wider than
+/// its lists, and a second one drawn in here showed as a column on the iPad.
 struct SettingsList<Content: View>: View {
     @ViewBuilder let content: Content
 
@@ -13,7 +14,6 @@ struct SettingsList<Content: View>: View {
                 .padding(.horizontal, Metrics.signMargin)
                 .padding(.bottom, 24)
         }
-        .screenBackdrop()
     }
 }
 

@@ -9,7 +9,7 @@ struct AppearanceScreen: View {
 
     var body: some View {
         SettingsList {
-            SettingsSection(Text("Color de la app", bundle: .module), spacingAbove: 8) {
+            SettingsSection(Text("Color de la app", bundle: .module), spacingAbove: 12) {
                 AccentSwatches(selection: viewModel.settings.accent) { accent in
                     Task { await viewModel.setAccent(accent) }
                 }

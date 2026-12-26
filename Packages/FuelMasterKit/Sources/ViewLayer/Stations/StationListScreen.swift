@@ -56,8 +56,11 @@ public struct StationListScreen: View {
             scrolling {
                 if router.layoutMode == .sideBySide {
                     // Side by side has no room for the title; the tab switcher names the screen.
-                    HStack(spacing: 20) { fuelMenu; Spacer(minLength: 8); CompactFilters(viewModel: viewModel) }
-                        .padding(.top, 4)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 20) { fuelMenu; Spacer(minLength: 8); CompactFilters(viewModel: viewModel) }
+                        VStack(alignment: .leading, spacing: 12) { fuelMenu; CompactFilters(viewModel: viewModel) }
+                    }
+                    .padding(.top, 4)
                 } else {
                     // Canvas "Texto muy grande": title alone, then the fuel and one filters button.
                     title.padding(.top, 8)
@@ -71,6 +74,7 @@ public struct StationListScreen: View {
                     StationListContent(viewModel: viewModel)
                 }
             }
+            .fadesAtTop()
             .screenBackdrop()
         }
     }

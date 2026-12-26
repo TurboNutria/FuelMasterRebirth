@@ -48,6 +48,7 @@ public struct SearchScreen: View {
                 title.padding(.top, 8)
                 SearchField(text: $viewModel.text, prompt: prompt, isInBar: false)
             }
+            .fadesAtTop()
             .screenBackdrop()
         }
     }
