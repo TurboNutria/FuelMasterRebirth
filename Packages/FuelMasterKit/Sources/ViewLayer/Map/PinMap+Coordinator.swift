@@ -14,6 +14,7 @@ extension PinMap {
         var onTap: (StationPin) -> Void = { _ in }
         var onCameraMoveShown: (CameraMove) -> Void = { _ in }
 
+        private var covered = EdgeInsets()
         private var heatmapOverlay: PriceHeatmapOverlay?
         private var pins: [StationPin] = []
         private var annotations: [String: PinAnnotation] = [:]
@@ -25,6 +26,16 @@ extension PinMap {
         private var environment = EnvironmentValues()
         private var images: [PinImageKey: PlatformImage] = [:]
         private let renderer = ImageRenderer(content: AnyView(EmptyView()))
+
+        /// Compares with what was last set: the map's own margins include the safe area, so they'd always
+        /// differ, and setting them moves the map.
+        func cover(_ insets: EdgeInsets, of mapView: MKMapView) {
+            guard insets != covered else { return }
+            covered = insets
+            #if canImport(UIKit)
+            mapView.directionalLayoutMargins = NSDirectionalEdgeInsets(insets)
+            #endif
+        }
 
         func showHeatmap(_ heatmap: PriceHeatmapImage?, on mapView: MKMapView) {
             guard heatmapOverlay?.heatmap.image !== heatmap?.image else { return }
@@ -110,7 +121,7 @@ extension PinMap {
         }
 
         #if canImport(UIKit)
-        /// VoiceOver passes over the pins under the sidebar, which can be neither seen nor touched.
+        /// VoiceOver passes over the pins under the panel, which can be neither seen nor touched.
         private func setReach(of view: MKAnnotationView, for annotation: PinAnnotation, on mapView: MKMapView) {
             let place = mapView.convert(annotation.coordinate, toPointTo: mapView)
             view.isAccessibilityElement = mapView.visiblePart.contains(place)

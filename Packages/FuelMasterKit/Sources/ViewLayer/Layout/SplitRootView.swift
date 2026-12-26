@@ -6,10 +6,10 @@ import ViewModelLayer
 /// `.split` (iPad, Mac, open Duo): the map is always visible and the tabs switch the panel.
 ///
 /// Wide screens (iPad, Mac) use a NavigationSplitView with the detail in an inspector. Narrower
-/// regular-width screens (the open iPhone Duo, an iPad window in split screen) get two plain panes
-/// with the detail as a pane over the map's half: there, a 300 pt sidebar plus a 300 pt inspector
-/// don't fit, and UIKit's split-view solver ran out of memory and crashed (QA on the Duo,
-/// 2026-10-29). In portrait both panes span the available height, even when the hinge runs
+/// regular-width screens (the open iPhone Duo, an iPad window in split screen) get a panel of our own
+/// over half of the map, and the detail over the other half: there, a 300 pt sidebar plus a 300 pt
+/// inspector don't fit, and UIKit's split-view solver ran out of memory and crashed (QA on the Duo,
+/// 2026-10-29). In portrait both halves span the available height, even when the hinge runs
 /// across the display.
 struct SplitRootView: View {
     /// Room for sidebar, inspector and some map (300 + 300 + 300).
@@ -49,7 +49,7 @@ struct SplitRootView: View {
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
     }
 
-    /// The sidebar follows the same collapsed state as the plain panes.
+    /// The sidebar follows the same collapsed state as the panel of our own.
     private var columnVisibility: Binding<NavigationSplitViewVisibility> {
         Binding(get: { router.isPanelCollapsed ? .detailOnly : .all },
                 set: { router.isPanelCollapsed = $0 == .detailOnly })

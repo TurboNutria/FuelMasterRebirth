@@ -3,8 +3,7 @@ import DomainLayer
 import SwiftUI
 import ViewModelLayer
 
-/// The panel and the map as two plain panes. Hiding the panel clips it to nothing rather than
-/// removing it, so its scroll position and search text survive.
+/// The map with a glass panel of our own over its leading side.
 ///
 /// The detail opens as a sheet, or with `detailInPane` as a pane over the map's half (the open
 /// Duo, narrow iPad windows): the list stays usable beside it, so another row swaps the station
@@ -18,37 +17,44 @@ struct CollapsiblePanes: View {
     @State private var width: CGFloat = 0
 
     var body: some View {
-        HStack(spacing: 0) {
-            PanelColumn(router: router)
-                .screenBackdrop()
-                .frame(width: panelWidth)
-                .frame(width: router.isPanelCollapsed ? 0 : panelWidth, alignment: .trailing)
-                .clipShape(PaneClip(isOpen: !router.isPanelCollapsed))
-                .allowsHitTesting(!router.isPanelCollapsed)
-                .accessibilityHidden(router.isPanelCollapsed)
-                .ignoresSafeArea(.container, edges: freeTopInset > 0 ? .top : [])
-            MapPane()
-                .environment(\.freeTopInset, freeTopInset)
-                .accessibilityHidden(detailCoversMap)
-        }
-        // The map's half even with the panel hidden, so part of the map stays in view.
-        .overlay(alignment: .trailing) {
-            if detailInPane {
-                DetailPaneOverlay(edge: .leading)
-                    .frame(width: max(0, width - panelWidth))
+        MapPane()
+            .environment(\.freeTopInset, freeTopInset)
+            .environment(\.mapCover, EdgeInsets(top: 0, leading: router.isPanelCollapsed ? 0 : panelWidth, bottom: 0, trailing: 0))
+            .accessibilityHidden(detailCoversMap)
+            .overlay(alignment: .leading) {
+                PanelColumn(router: router)
+                    .panelGlass()
+                    .padding(margins)
+                    .frame(width: panelWidth)
+                    .movedAway(router.isPanelCollapsed, by: CGSize(width: -(panelWidth + 80), height: 0))
+                    .ignoresSafeArea(.container, edges: freeTopInset > 0 ? [.top, .bottom] : .bottom)
             }
-        }
-        .background(ColorTokens.background)
-        .onGeometryChange(for: CGFloat.self) { [panelWidth] proxy in
-            Self.freeTopInset(in: proxy, leftWidth: panelWidth)
-        } action: { freeTopInset = $0 }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .sheet(isPresented: detailSheetPresented) {
-            // Always full height: at half height it showed little more than the name (QA 2026-11-11).
-            NavigationStack { DetailPane(presentation: .sheet) }
-                .movesBackdrop()
-                .presentationDetents([.large])
-        }
+            // The map's half even with the panel hidden, so part of the map stays in view.
+            .overlay(alignment: .trailing) {
+                if detailInPane {
+                    DetailPaneOverlay(edge: .leading)
+                        .frame(width: max(0, width - panelWidth))
+                }
+            }
+            .onGeometryChange(for: CGFloat.self) { [panelWidth] proxy in
+                Self.freeTopInset(in: proxy, leftWidth: panelWidth)
+            } action: { freeTopInset = $0 }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .sheet(isPresented: detailSheetPresented) {
+                // Always full height: at half height it showed little more than the name (QA 2026-11-11).
+                NavigationStack { DetailPane(presentation: .sheet) }
+                    .movesBackdrop()
+                    .presentationDetents([.large])
+            }
+    }
+
+    /// Under a status bar the panel starts level with the map's controls. An iPhone sideways has little
+    /// height to give away, and its safe area already leaves room at the panel's side.
+    private var margins: EdgeInsets {
+        let margin = Metrics.panelMargin
+        return detailInPane
+            ? EdgeInsets(top: freeTopInset > 0 ? margin : 8, leading: margin, bottom: margin, trailing: margin)
+            : EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0)
     }
 
     private var detailCoversMap: Bool {

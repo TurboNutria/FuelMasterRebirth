@@ -20,20 +20,24 @@ struct PageContrastTests {
         }
     }
 
-    /// The iPad's side panel is the system's glass over the map. Without its coat, this is the darkest
-    /// that glass got by day and the lightest by night, on iPadOS 27.2: over the ocean seen from afar,
-    /// and over the orange and the blue of the price heat map. By night the map alone is always milder,
-    /// as is iPadOS 26.5.
+    /// The panel beside the map is glass over it: the iPad's sidebar, or our own. Without its coat, this
+    /// is the darkest that glass got by day and the lightest by night, on iPadOS 27.2: over the ocean seen
+    /// from afar, and over the orange and the blue of the price heat map. By night the map alone is always
+    /// milder, as is iPadOS 26.5.
     @Test(arguments: [ColorScheme.light, .dark], [false, true])
     func everythingWrittenOnTheSidePanelReads(scheme: ColorScheme, onPlate: Bool) throws {
-        let glasses: [UInt32] = scheme == .dark ? [0x5C4339, 0x464955] : [0x84E3FD, 0xE2C3C1, 0xB7C9E9]
-        for glass in glasses {
+        let isDark = scheme == .dark
+        let glasses: [(PanelCoat, UInt32)] = isDark
+            ? [(.sidebar, 0x5C4339), (.sidebar, 0x464955), (.ourGlass, 0x9B5948), (.ourGlass, 0x3469A3)]
+            : [(.sidebar, 0x84E3FD), (.sidebar, 0xE2C3C1), (.sidebar, 0xB7C9E9),
+               (.ourGlass, 0x94F3FF), (.ourGlass, 0xFFCFAF), (.ourGlass, 0xB8DBFF)]
+        for (coat, glass) in glasses {
             let panel = try PageProbe.shared.luminance(in: scheme, plate: onPlate ? ColorTokens.plate : nil,
-                                                       panel: (.sidebar, Color(hex: glass)))
+                                                       panel: (coat, Color(hex: glass)))
             for (name, ink) in Ink.onPage {
                 let light = ink.luminance(in: scheme)
                 let ratio = min(contrast(light, panel.lowerBound), contrast(light, panel.upperBound))
-                #expect(ratio >= 4.5, "\(name) \(ratio)")
+                #expect(ratio >= 4.5, "\(name) \(ratio) on \(String(glass, radix: 16))")
             }
         }
     }

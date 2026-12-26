@@ -12,6 +12,8 @@ struct PanelCoat: View {
 
     /// Over the system's sidebar, on iPad.
     static let sidebar = PanelCoat(light: 0.75, dark: 0.55)
+    /// Over glass of our own, which on iOS 27 is paler by night than the sidebar's.
+    static let ourGlass = PanelCoat(light: 0.75, dark: 0.7)
 
     @Environment(\.isShaded) private var isShaded
     @Environment(\.colorScheme) private var colorScheme

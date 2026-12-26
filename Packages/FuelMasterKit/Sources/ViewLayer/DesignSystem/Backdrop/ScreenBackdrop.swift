@@ -4,7 +4,7 @@ import SwiftUI
 extension View {
     /// The page's background, out to its edges. Shaded by the GPU: it's drawn once, then again only
     /// while the page scrolls, a touch moves it (see `movesBackdrop()`) or the look changes. A screen in
-    /// a panel draws none, so the panel shows through, and only moves the light of the page behind it.
+    /// a panel draws none, so the panel's glass shows through.
     ///
     /// Flat with Reduce Transparency or Increase Contrast; still with Reduce Motion or in Low Power Mode.
     func screenBackdrop() -> some View { modifier(ScreenBackdrop()) }
@@ -17,35 +17,30 @@ private struct ScreenBackdrop: ViewModifier {
     @Environment(\.isInPanel) private var isInPanel
     @Environment(\.isShaded) private var isShaded
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.backdropLight) private var outer
-    @State private var own = BackdropLight()
+    @State private var light = BackdropLight()
 
     @ViewBuilder func body(content: Content) -> some View {
         if isInPanel {
-            moving(outer, content)
+            content
                 #if os(iOS)
                 // The stack's own, which is opaque.
                 .containerBackground(.clear, for: .navigation)
                 #endif
         } else {
-            moving(own, content)
-                .environment(\.backdropLight, own)
+            content
+                .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, offset in
+                    let isStill = reduceMotion || ProcessInfo.processInfo.isLowPowerModeEnabled
+                    light.scroll = isStill ? 0 : offset
+                }
+                .environment(\.backdropLight, light)
                 .background {
                     ZStack {
                         ColorTokens.background
-                        if isShaded { Backdrop(light: own) }
+                        if isShaded { Backdrop(light: light) }
                     }
                     .ignoresSafeArea()
                 }
         }
-    }
-
-    private func moving(_ light: BackdropLight?, _ content: Content) -> some View {
-        content
-            .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, offset in
-                let isStill = reduceMotion || ProcessInfo.processInfo.isLowPowerModeEnabled
-                light?.scroll = isStill ? 0 : offset
-            }
     }
 }
 

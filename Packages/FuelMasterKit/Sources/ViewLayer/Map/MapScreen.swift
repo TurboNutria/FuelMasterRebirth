@@ -13,13 +13,14 @@ public struct MapScreen: View {
 
     @Environment(AppRouter.self) private var router
     @Environment(\.freeTopInset) private var freeTopInset
+    @Environment(\.mapCover) private var mapCover
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     public init(viewModel: MapViewModel) {
         self.viewModel = viewModel
     }
 
     public var body: some View {
-        // The controls stay inside the safe area; only the map runs under it.
+        // The controls stay clear of the safe area and the panel; only the map runs under them.
         let samples = viewModel.priceSamples
         let result = heatmap?.samples == samples ? heatmap : nil
         Color.clear
@@ -27,6 +28,7 @@ public struct MapScreen: View {
                 PinMap(pins: pins, heatmap: result?.image, highlightedID: router.highlightedStationID, cameraMove: viewModel.cameraMove,
                        openingCamera: { [viewModel] in viewModel.openingCamera },
                        showsUserLocation: viewModel.showsUserLocation,
+                       covered: mapCover,
                        onViewportChange: { viewport, width, zoom in
                            viewModel.viewportChanged(viewport, width: width, zoom: zoom)
                        },
@@ -36,12 +38,14 @@ public struct MapScreen: View {
             }
             // The controls over the map stop growing at the largest standard size, as in Maps, so
             // the row fits; holding one shows it in the large content viewer.
-            .overlay(alignment: .top) { topControls(heatmap: result).dynamicTypeSize(...DynamicTypeSize.xxxLarge) }
+            .overlay(alignment: .top) {
+                topControls(heatmap: result).dynamicTypeSize(...DynamicTypeSize.xxxLarge).padding(mapCover)
+            }
             .overlay(alignment: .bottom) {
                 // With Gasolineras beside the map, its own pills already say this; two red pills
                 // side by side said it twice.
                 if !(router.showsPanel && router.selectedTab == .list) {
-                    bottomStack.dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    bottomStack.dynamicTypeSize(...DynamicTypeSize.xxxLarge).padding(mapCover)
                 }
             }
             .task { await viewModel.start() }
@@ -114,13 +118,15 @@ public struct MapScreen: View {
             }
         }
         .padding(.horizontal, 16)
-        .padding(.top, 8)
+        .padding(.top, Self.topMargin)
     }
 
-    /// How far the left-hand controls rise into free space, ending 16 pt from the top like the
-    /// panel's tab switcher. The map's buttons stay below the status corner.
+    private static let topMargin: CGFloat = 8
+
+    /// How far the left-hand controls rise into free space, to start level with the panel. The map's
+    /// buttons stay below the status corner.
     private var leftControlsLift: CGFloat {
-        freeTopInset > 0 ? max(0, freeTopInset - 8) : 0
+        freeTopInset > 0 ? max(0, freeTopInset + Self.topMargin - Metrics.panelMargin) : 0
     }
 
     /// Hides or brings back the list panel.

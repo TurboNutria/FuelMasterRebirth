@@ -9,6 +9,8 @@ extension EnvironmentValues {
     /// Top safe area that only the status corner needs (the unfolded Duo in portrait), so the
     /// left-hand controls can use it. Zero everywhere else.
     @Entry var freeTopInset: CGFloat = 0
+    /// The part of the map that lies under a panel of ours, besides the safe area.
+    @Entry var mapCover = EdgeInsets()
     /// Inside the panel beside the map, where signs are smaller and nothing is glass on glass.
     @Entry var isInPanel = false
     /// The coat on the iPad's sidebar. Pages pushed there slide over the whole column and hide it, so

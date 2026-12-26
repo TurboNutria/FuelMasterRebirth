@@ -15,6 +15,8 @@ struct PinMap {
     /// Where the map starts; read once, when it's made, so the camera's reports don't redraw it.
     let openingCamera: () -> CameraMove?
     let showsUserLocation: Bool
+    /// The part under a panel. The map centres on the rest, and counts only the rest as visible.
+    let covered: EdgeInsets
     /// The camera stopped, or the visible part changed size: its area, its width and the zoom
     /// (camera height per point of map height, see `CameraMove.zoom`).
     let onViewportChange: (MapViewport, Double, Double) -> Void
@@ -45,6 +47,7 @@ struct PinMap {
         coordinator.onViewportChange = onViewportChange
         coordinator.onTap = onTap
         coordinator.onCameraMoveShown = onCameraMoveShown
+        coordinator.cover(covered, of: mapView)
         // Without animation: there's nothing on screen yet to move from.
         coordinator.apply(openingCamera(), to: mapView, animated: false)
         #if canImport(UIKit)
@@ -57,6 +60,7 @@ struct PinMap {
         coordinator.onViewportChange = onViewportChange
         coordinator.onTap = onTap
         coordinator.onCameraMoveShown = onCameraMoveShown
+        coordinator.cover(covered, of: mapView)
         if mapView.showsUserLocation != showsUserLocation { mapView.showsUserLocation = showsUserLocation }
         coordinator.showHeatmap(heatmap, on: mapView)
         coordinator.show(pins, highlightedID: highlightedID, on: mapView, environment: environment)
