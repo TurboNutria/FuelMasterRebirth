@@ -15,6 +15,16 @@
         }
       }
     },
+    "%@%@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@"
+          }
+        }
+      }
+    },
     "↑ Cara" : {
       "comment" : "Widget level tag in tinted and clear modes",
       "localizations" : {

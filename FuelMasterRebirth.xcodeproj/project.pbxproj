@@ -12,6 +12,7 @@
 		0000000000000000000C0002 /* DataLayer in Frameworks */ = {isa = PBXBuildFile; productRef = 0000000000000000000B0002 /* DataLayer */; };
 		0000000000000000000C0003 /* ViewModelLayer in Frameworks */ = {isa = PBXBuildFile; productRef = 0000000000000000000B0003 /* ViewModelLayer */; };
 		0000000000000000000C0004 /* ViewLayer in Frameworks */ = {isa = PBXBuildFile; productRef = 0000000000000000000B0004 /* ViewLayer */; };
+		0000000000000000000C0005 /* CarPlayLayer in Frameworks */ = {isa = PBXBuildFile; productRef = 0000000000000000000B0005 /* CarPlayLayer */; };
 		0000000000000000000C0011 /* DomainLayer in Frameworks */ = {isa = PBXBuildFile; productRef = 0000000000000000000B0011 /* DomainLayer */; };
 		0000000000000000000C0012 /* DataLayer in Frameworks */ = {isa = PBXBuildFile; productRef = 0000000000000000000B0012 /* DataLayer */; };
 		0000000000000000000C0013 /* ViewModelLayer in Frameworks */ = {isa = PBXBuildFile; productRef = 0000000000000000000B0013 /* ViewModelLayer */; };
@@ -109,6 +110,7 @@
 				0000000000000000000C0002 /* DataLayer in Frameworks */,
 				0000000000000000000C0003 /* ViewModelLayer in Frameworks */,
 				0000000000000000000C0004 /* ViewLayer in Frameworks */,
+				0000000000000000000C0005 /* CarPlayLayer in Frameworks */,
 			);
 		};
 		000000000000000230000000 /* Frameworks */ = {
@@ -189,6 +191,7 @@
 				0000000000000000000B0002 /* DataLayer */,
 				0000000000000000000B0003 /* ViewModelLayer */,
 				0000000000000000000B0004 /* ViewLayer */,
+				0000000000000000000B0005 /* CarPlayLayer */,
 			);
 			productName = MyApp;
 			productReference = 000000000000000000000120 /* FuelMasterRebirth.app */;
@@ -526,8 +529,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = FuelMaster;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Para mostrarte las gasolineras de tu zona y a qué distancia están. Tu ubicación no sale de tu iPhone.";
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = NO;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = NO;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
@@ -570,8 +573,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = FuelMaster;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Para mostrarte las gasolineras de tu zona y a qué distancia están. Tu ubicación no sale de tu iPhone.";
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = NO;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = NO;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
@@ -847,6 +850,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 0000000000000000000A0000 /* XCLocalSwiftPackageReference "Packages/FuelMasterKit" */;
 			productName = ViewLayer;
+		};
+		0000000000000000000B0005 /* CarPlayLayer */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0000000000000000000A0000 /* XCLocalSwiftPackageReference "Packages/FuelMasterKit" */;
+			productName = CarPlayLayer;
 		};
 		0000000000000000000B0011 /* DomainLayer */ = {
 			isa = XCSwiftPackageProductDependency;

@@ -3,7 +3,8 @@ import PackageDescription
 
 // Layers (see Bear note 06): View → ViewModel → Domain ← Data → Network.
 // The watch app uses the same Network, Data, Domain and ViewModel layers, with its own views
-// (WatchViewLayer). The widget extension draws with WidgetViewLayer only, so it doesn't link the
+// (WatchViewLayer). CarPlay is a scene of the iPhone app; CarPlayLayer turns view-model state
+// into CarPlay templates. The widget extension draws with WidgetViewLayer only, so it doesn't link the
 // app's screens. DesignTokens holds what every view target shares: colours, logos, the look
 // environment values, fuel and price-level names, the price chip and the change label.
 // Targets carry a "Layer" suffix so they don't clash with Apple's `Network` framework
@@ -21,6 +22,7 @@ let package = Package(
         .library(name: "ViewLayer", targets: ["ViewLayer"]),
         .library(name: "WatchViewLayer", targets: ["WatchViewLayer"]),
         .library(name: "WidgetViewLayer", targets: ["WidgetViewLayer"]),
+        .library(name: "CarPlayLayer", targets: ["CarPlayLayer"]),
     ],
     targets: [
         .target(name: "NetworkLayer"),
@@ -48,6 +50,12 @@ let package = Package(
         ),
         .target(
             name: "WatchViewLayer",
+            dependencies: ["ViewModelLayer", "DomainLayer", "DesignTokens"],
+            resources: [.process("Resources")]
+        ),
+        // iOS only: its sources are wrapped in `#if os(iOS)`.
+        .target(
+            name: "CarPlayLayer",
             dependencies: ["ViewModelLayer", "DomainLayer", "DesignTokens"],
             resources: [.process("Resources")]
         ),

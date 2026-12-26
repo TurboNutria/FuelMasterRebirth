@@ -11,6 +11,8 @@ public struct PriceChip: View {
         case regular
         /// Map pins (13 pt).
         case small
+        /// CarPlay pins: bold digits and almost no side padding, to fill the car's 40 pt pin box.
+        case car
     }
 
     public enum Style: Sendable {
@@ -55,9 +57,9 @@ public struct PriceChip: View {
                 .monospacedDigit()
         }
         .foregroundStyle(colors?.foreground ?? ColorTokens.textSecondary)
-        .padding(.vertical, brand == nil ? 4 : 3)
+        .padding(.vertical, size == .car ? 2 : brand == nil ? 4 : 3)
         // Bare digits line up with the page margin; a capsule needs room inside it.
-        .padding(.horizontal, fill == nil ? 0 : size == .regular ? 10 : 8)
+        .padding(.horizontal, fill == nil ? 0 : Self.sidePadding(size))
         .padding(.leading, brand == nil ? 0 : -5)
         .background(fill ?? .clear, in: .capsule)
         .overlay {
@@ -70,11 +72,31 @@ public struct PriceChip: View {
 
     /// "1,85⁹": the sign's raised third decimal. The placeholder stays "---".
     private var digits: Text {
-        let font = size == .regular ? Font.price : .system(.subheadline, weight: .semibold).width(.condensed)
+        let font: Font = switch size {
+        case .regular: .price
+        case .small: .system(.subheadline, weight: .semibold).width(.condensed)
+        // Fixed sizes: the car scales the image to its pin box, not to Dynamic Type.
+        case .car: .system(size: 19, weight: .bold).width(.compressed)
+        }
         guard let amount else { return Text(verbatim: "---").font(font) }
         let text = format.price(amount)
-        let small = Font.system(.caption2, weight: .semibold).width(.condensed)
-        return Text("\(Text(verbatim: String(text.dropLast())).font(font))\(Text(verbatim: String(text.suffix(1))).font(small).baselineOffset(size == .regular ? 5 : 4))")
+        let small = size == .car
+            ? Font.system(size: 13, weight: .bold).width(.compressed)
+            : Font.system(.caption2, weight: .semibold).width(.condensed)
+        let raise: CGFloat = switch size {
+        case .regular: 5
+        case .small: 4
+        case .car: 5
+        }
+        return Text("\(Text(verbatim: String(text.dropLast())).font(font))\(Text(verbatim: String(text.suffix(1))).font(small).baselineOffset(raise))")
+    }
+
+    private static func sidePadding(_ size: Size) -> CGFloat {
+        switch size {
+        case .regular: 10
+        case .small: 8
+        case .car: 4
+        }
     }
 
     /// Fills the small chip's height, inside a thin rim of the price colour.

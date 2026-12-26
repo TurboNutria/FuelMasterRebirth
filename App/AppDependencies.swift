@@ -139,6 +139,15 @@ extension AppDependencies {
         )
     }
 
+    /// CarPlay's Cerca, on the same use cases as the phone, so the fuel and favourites are shared.
+    @MainActor func makeCarPlayViewModel() -> CarPlayViewModel {
+        CarPlayViewModel(
+            observeNearby: observeNearbyStations, observeFavorites: observeFavorites, refreshPrices: refreshPrices,
+            resolveProvinces: resolveProvinces, observeSettings: observeSettings, updateSettings: updateSettings,
+            locateUser: locateUser, toggleFavorite: toggleFavorite, rememberArea: rememberArea
+        )
+    }
+
     @MainActor func makeSearchViewModel() -> SearchViewModel {
         SearchViewModel(
             searchStations: searchStations, resolveArea: resolveArea, toggleFavorite: toggleFavorite,
