@@ -33,8 +33,13 @@ final class StationTouchTests: XCTestCase {
         let app = launch(["-FMInitialTab", "favorites", "-FMSeedFavorites", "3213,2909"])
         let sign = app.buttons["sign"].firstMatch
         XCTAssertTrue(sign.waitForExistence(timeout: 30), "No sign in Favoritos")
-        sign.swipeLeft()
-        XCTAssertTrue(app.buttons["Quitar"].waitForExistence(timeout: 5))
+        let remove = app.buttons["Quitar"]
+        // Once more if it's lost: on a busy Mac a swipe now and then reaches the iPad cut short, on any row.
+        for _ in 1...2 where !remove.exists {
+            sign.swipeLeft()
+            _ = remove.waitForExistence(timeout: 5)
+        }
+        XCTAssertTrue(remove.exists)
     }
 
     /// Rows fade out under the bar, and a tap between its two pieces of glass would open one unseen.
@@ -42,11 +47,14 @@ final class StationTouchTests: XCTestCase {
         let app = openList()
         // The first row: rows that have scrolled off are gone from the tree, and any other would change places.
         let bar = app.otherElements["topBar"], row = app.buttons["station"].firstMatch
-        // Held at the end, so that it stays there.
-        row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            .press(forDuration: 0, thenDragTo: bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)),
-                   withVelocity: .default, thenHoldForDuration: 0.5)
         let gap = bar.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.5))
+        // Again if it stopped short: on a busy Mac the list misses the start of a drag, once 43 pt of it.
+        for _ in 1...3 where !row.frame.contains(gap.screenPoint) {
+            // Held at the end, so that it stays there.
+            row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                .press(forDuration: 0, thenDragTo: bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)),
+                       withVelocity: .default, thenHoldForDuration: 0.5)
+        }
         XCTAssertTrue(row.frame.contains(gap.screenPoint), "The row at \(row.frame) isn't under \(gap.screenPoint)")
         gap.tap()
         XCTAssertFalse(app.descendants(matching: .any)["directions"].firstMatch.waitForExistence(timeout: 2))
