@@ -45,6 +45,13 @@ extension View {
             .scrollEdgeEffectHidden(true, for: .top)
     }
 
+    /// Fades out the end of a sign that reaches the tab bar, as it does at the largest text sizes: the
+    /// bar's glass took on its black, and the chosen tab's icon didn't stand out. Once the sign has
+    /// scrolled clear, rows pass under the bar as at any other size.
+    func signFadesAboveTabBar() -> some View {
+        mask { AboveTabBar() }
+    }
+
     /// The glass of a control in the bar. In a panel there's none: the panel is the glass.
     func barGlass() -> some View { modifier(BarGlass()) }
 
@@ -68,6 +75,27 @@ private struct UnderBar: View {
                 LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
                     .frame(height: Self.bar * clearTo + Self.fade)
                 Color.black
+            }
+            .ignoresSafeArea()
+        }
+    }
+}
+
+/// Clear from the tab bar down while the page's sign is there.
+private struct AboveTabBar: View {
+    @Environment(\.backdropLight) private var light
+
+    private static let fade: CGFloat = 24
+
+    var body: some View {
+        GeometryReader { proxy in
+            let reach = (light?.sign?.maxY ?? 0) - proxy.frame(in: .global).maxY + Self.fade
+            let rest = Color.black.opacity(1 - min(max(reach / Self.fade, 0), 1))
+            VStack(spacing: 0) {
+                Color.black
+                LinearGradient(colors: [.black, rest], startPoint: .top, endPoint: .bottom)
+                    .frame(height: Self.fade)
+                rest.frame(height: proxy.safeAreaInsets.bottom)
             }
             .ignoresSafeArea()
         }

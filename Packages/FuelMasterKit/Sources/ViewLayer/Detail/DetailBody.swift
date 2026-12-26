@@ -31,7 +31,7 @@ struct DetailBody: View {
                     .foregroundStyle(ColorTokens.textSecondary)
             }
         }
-        .padding(.top, 8)
+        .padding(.top, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

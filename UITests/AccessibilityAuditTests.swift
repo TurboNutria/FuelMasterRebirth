@@ -34,6 +34,60 @@ final class AccessibilityAuditTests: XCTestCase {
                    "UICTContentSizeCategoryAccessibilityXXXL"])
     }
 
+    /// At that size a sign reaches the tab bar, whose glass took on its black under the accent's icon.
+    func testTheChosenTabStandsOutWithLargestText() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "Only an iPhone always has a tab bar")
+        for (tab, name) in [("list", "Gasolineras"), ("favorites", "Favoritos")] {
+            let app = launch(["-FMInitialTab", tab, "-FMSeedFavorites", "3213,2909,4710",
+                              "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+            XCTAssertTrue(app.buttons["sign"].firstMatch.waitForExistence(timeout: 30), "No sign in \(name)")
+            sleep(2)
+            XCTAssertGreaterThanOrEqual(contrast(of: app.tabBars.buttons[name].firstMatch), 3, name)
+        }
+    }
+
+    /// A station's page has the system's bar. Its sign passed under it, and the clock with it: black on
+    /// black for a moment, then over the sign's own text.
+    func testAStationsSignIsGoneByTheBar() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "Only on an iPhone does the page scroll that far")
+        let app = launch(["-FMSelectStation", "3213"])
+        XCTAssertTrue(app.buttons["Compartir"].firstMatch.waitForExistence(timeout: 30), "The station didn't open")
+        sleep(3)
+        let bar = app.navigationBars.firstMatch
+        let page = ground(in: light(of: bar))
+        app.swipeUp()
+        sleep(2)
+        XCTAssertEqual(ground(in: light(of: bar)), page, accuracy: 0.1, "Behind the bar there's more than the page")
+    }
+
+    /// On an iPhone sideways the sign rests behind the bottom bar, whose glass turns nearly black there on
+    /// iOS 26.0: the button's dark ink vanished in it.
+    func testTheMapButtonStandsOutOverTheSign() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "Only an iPhone sideways is that low")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = launch(["-FMSelectStation", "3213"])
+        let button = app.buttons["showOnMap"].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 30), "The station didn't open")
+        sleep(3)
+        XCTAssertGreaterThanOrEqual(contrast(of: button), 3)
+    }
+
+    /// There, iOS 26.0 shaded the bottom of the page with the sign's black, right across to its edges.
+    func testTheSignLeavesThePageBesideItAlone() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "Only an iPhone sideways is that low")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = launch(["-FMSelectStation", "3213"])
+        XCTAssertTrue(app.buttons["showOnMap"].firstMatch.waitForExistence(timeout: 30), "The station didn't open")
+        sleep(3)
+        // The app's own picture comes out turned and half empty when it's sideways.
+        let window = app.windows.firstMatch
+        let middle = ground(in: light(of: window, in: CGRect(x: 0, y: 0.5, width: 0.08, height: 0.1)))
+        let bottom = ground(in: light(of: window, in: CGRect(x: 0, y: 0.88, width: 0.08, height: 0.1)))
+        XCTAssertEqual(bottom, middle, accuracy: 0.15)
+    }
+
     // MARK: -
 
     /// - Parameter allowsUnlabelledText: the map's street names, the chart's axis labels and the
@@ -93,20 +147,38 @@ final class AccessibilityAuditTests: XCTestCase {
     /// goes by an average: it fails text at 7:1 that's small or has the glow of a sign's digits behind
     /// it, and any label on tinted glass.
     private func contrast(of element: XCUIElement) -> Double {
-        guard let image = element.screenshot().image.cgImage, let space = CGColorSpace(name: CGColorSpace.sRGB) else { return 0 }
-        var pixels = [UInt8](repeating: 0, count: image.width * image.height * 4)
-        CGContext(data: &pixels, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4,
-                  space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)?
-            .draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        let light = light(of: element), ground = ground(in: light)
+        guard !light.isEmpty else { return 0 }
+        return max(ground / light[light.count / 100], light[light.count * 99 / 100] / ground)
+    }
+
+    private func ground(in light: [Double]) -> Double { light.isEmpty ? 0 : light[light.count / 2] }
+
+    /// How light each pixel of an element's picture is, as contrast is worked out, from the darkest up.
+    /// - Parameter part: which part of the picture, the whole being 1 by 1.
+    private func light(of element: XCUIElement, in part: CGRect = CGRect(x: 0, y: 0, width: 1, height: 1)) -> [Double] {
+        let picture = element.screenshot().image
+        let width = Int(picture.size.width * part.width * picture.scale)
+        let height = Int(picture.size.height * part.height * picture.scale)
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                      space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+              let pixels = context.data?.assumingMemoryBound(to: UInt8.self) else { return [] }
+        // UIKit draws it because it puts the pictures taken sideways the right way up.
+        context.translateBy(x: 0, y: CGFloat(height))
+        context.scaleBy(x: picture.scale, y: -picture.scale)
+        UIGraphicsPushContext(context)
+        picture.draw(at: CGPoint(x: -part.minX * picture.size.width, y: -part.minY * picture.size.height))
+        UIGraphicsPopContext()
         let linear = (0...255).map { level -> Double in
             let part = Double(level) / 255
             return part <= 0.04045 ? part / 12.92 : pow((part + 0.055) / 1.055, 2.4)
         }
-        let light = stride(from: 0, to: pixels.count, by: 4).map { at in
-            0.2126 * linear[Int(pixels[at])] + 0.7152 * linear[Int(pixels[at + 1])] + 0.0722 * linear[Int(pixels[at + 2])] + 0.05
-        }.sorted()
-        let ground = light[light.count / 2]
-        return max(ground / light[light.count / 100], light[light.count * 99 / 100] / ground)
+        return withExtendedLifetime(context) {
+            stride(from: 0, to: width * height * 4, by: 4).map { at in
+                0.2126 * linear[Int(pixels[at])] + 0.7152 * linear[Int(pixels[at + 1])] + 0.0722 * linear[Int(pixels[at + 2])] + 0.05
+            }.sorted()
+        }
     }
 
     /// Prints a finding, and answers that it counts.

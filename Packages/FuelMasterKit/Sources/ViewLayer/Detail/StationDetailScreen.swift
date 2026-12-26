@@ -13,10 +13,12 @@ struct StationDetailScreen: View {
 
     @Environment(AppRouter.self) private var router
     @Environment(\.displayFormat) private var format
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .fadesAtTop()
             .screenBackdrop()
             .toolbar { toolbar }
             #if os(iOS)
@@ -36,6 +38,9 @@ struct StationDetailScreen: View {
                 .padding(.horizontal, Metrics.screenMargin)
                 .padding(.bottom, 16)
             }
+            // On an iPhone sideways the sign rests behind the bottom bar, and iOS 26.0's shading there took
+            // on its black right across the page.
+            .scrollEdgeEffectHidden(verticalSizeClass == .compact, for: .bottom)
             #if os(iOS)
             // A compact button in the bottom bar rather than a full-width one over the content
             // (QA on the Duo, 2026-10-29). The inspector has no bar of its own: its item landed
