@@ -13,13 +13,14 @@ public struct MapScreen: View {
 
     @Environment(AppRouter.self) private var router
     @Environment(\.freeTopInset) private var freeTopInset
+    @Environment(\.mapCover) private var mapCover
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     public init(viewModel: MapViewModel) {
         self.viewModel = viewModel
     }
 
     public var body: some View {
-        // The controls stay inside the safe area; only the map runs under it.
+        // The controls stay clear of the safe area and the panel; only the map runs under them.
         let samples = viewModel.priceSamples
         let result = heatmap?.samples == samples ? heatmap : nil
         Color.clear
@@ -27,6 +28,7 @@ public struct MapScreen: View {
                 PinMap(pins: pins, heatmap: result?.image, highlightedID: router.highlightedStationID, cameraMove: viewModel.cameraMove,
                        openingCamera: { [viewModel] in viewModel.openingCamera },
                        showsUserLocation: viewModel.showsUserLocation,
+                       covered: mapCover,
                        onViewportChange: { viewport, width, zoom in
                            viewModel.viewportChanged(viewport, width: width, zoom: zoom)
                        },
@@ -36,12 +38,14 @@ public struct MapScreen: View {
             }
             // The controls over the map stop growing at the largest standard size, as in Maps, so
             // the row fits; holding one shows it in the large content viewer.
-            .overlay(alignment: .top) { topControls(heatmap: result).dynamicTypeSize(...DynamicTypeSize.xxxLarge) }
+            .overlay(alignment: .top) {
+                topControls(heatmap: result).dynamicTypeSize(...DynamicTypeSize.xxxLarge).padding(mapCover)
+            }
             .overlay(alignment: .bottom) {
                 // With Gasolineras beside the map, its own pills already say this; two red pills
                 // side by side said it twice.
                 if !(router.showsPanel && router.selectedTab == .list) {
-                    bottomStack.dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    bottomStack.dynamicTypeSize(...DynamicTypeSize.xxxLarge).padding(mapCover)
                 }
             }
             .task { await viewModel.start() }
@@ -82,36 +86,30 @@ public struct MapScreen: View {
         // Spacing 0: they stay separate shapes rather than melting into each other.
         GlassEffectContainer(spacing: 0) {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .center, spacing: 8) {
-                    Group {
-                        if !router.layoutMode.hasMapTab { panelButton }
-                        if router.showsMapMenus {
-                            MapFuelMenu(product: viewModel.product, products: viewModel.offeredProducts) { product in
-                                Task { await viewModel.select(product) }
+                HStack(alignment: .top, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 8) {
+                            if !router.layoutMode.hasMapTab { panelButton }
+                            if router.showsMapMenus {
+                                MapFuelMenu(product: viewModel.product, products: viewModel.offeredProducts) { product in
+                                    Task { await viewModel.select(product) }
+                                }
+                                MapLevelMenu(selection: $viewModel.levelFilter)
+                            } else {
+                                // A filter set before the list came back still applies, so it stays visible.
+                                if viewModel.levelFilter != .all { MapLevelMenu(selection: $viewModel.levelFilter) }
+                                // With the list beside the map its fuel and filters are already on screen,
+                                // so the pill takes their place instead of floating below.
+                                statusPill
                             }
-                            MapLevelMenu(selection: $viewModel.levelFilter)
-                        } else {
-                            // A filter set before the list came back still applies, so it stays visible.
-                            if viewModel.levelFilter != .all { MapLevelMenu(selection: $viewModel.levelFilter) }
-                            // With the list beside the map its fuel and filters are already on screen,
-                            // so the pill takes their place instead of floating below.
-                            statusPill
                         }
+                        if router.showsMapMenus { statusPill }
                     }
                     .offset(y: -leftControlsLift)
-                    Spacer(minLength: 8)
-                    GlassIconButton(systemImage: "location.fill", label: Text("Centrar en mi ubicación", bundle: .module)) {
-                        Task { await viewModel.centerOnUser() }
-                    }
-                }
-                HStack(alignment: .top, spacing: 8) {
-                    if router.showsMapMenus { statusPill.offset(y: -leftControlsLift) }
                     Spacer(minLength: 0)
-                    GlassIconButton(systemImage: viewModel.showsPriceHeatmap ? "square.3.layers.3d.top.filled" : "square.3.layers.3d",
-                                    label: Text("Mapa de calor de precios", bundle: .module)) {
-                        viewModel.showsPriceHeatmap.toggle()
-                    }
-                    .accessibilityAddTraits(viewModel.showsPriceHeatmap ? .isSelected : [])
+                    MapButtons(showsHeatmap: viewModel.showsPriceHeatmap,
+                               onCenter: { Task { await viewModel.centerOnUser() } },
+                               onToggleHeatmap: { viewModel.showsPriceHeatmap.toggle() })
                 }
                 if viewModel.showsPriceHeatmap, !viewModel.isZoomedOut {
                     PriceHeatmapLegend(result: heatmap, pricesUnavailable: pricesUnavailable)
@@ -119,14 +117,17 @@ public struct MapScreen: View {
                 }
             }
         }
+        .besideWindowButtons()
         .padding(.horizontal, 16)
-        .padding(.top, 8)
+        .padding(.top, Self.topMargin)
     }
 
-    /// How far the left-hand controls rise into free space, ending 16 pt from the top like the
-    /// panel's tab switcher. The location button stays below the status corner.
+    private static let topMargin: CGFloat = 8
+
+    /// How far the left-hand controls rise into free space, to start level with the panel. The map's
+    /// buttons stay below the status corner.
     private var leftControlsLift: CGFloat {
-        freeTopInset > 0 ? max(0, freeTopInset - 8) : 0
+        freeTopInset > 0 ? max(0, freeTopInset + Self.topMargin - Metrics.panelMargin) : 0
     }
 
     /// Hides or brings back the list panel.

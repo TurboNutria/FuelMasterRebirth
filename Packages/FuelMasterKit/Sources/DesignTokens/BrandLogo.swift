@@ -43,6 +43,8 @@ public struct StationLogo: View {
     let brand: Brand?
     let size: CGFloat
 
+    @Environment(\.isOnSign) private var isOnSign
+
     public init(brand: Brand?, size: CGFloat) {
         self.brand = brand
         self.size = size
@@ -54,9 +56,9 @@ public struct StationLogo: View {
         } else {
             Image(systemName: "fuelpump.fill")
                 .font(.system(size: size * 0.42))
-                .foregroundStyle(ColorTokens.textSecondary)
+                .foregroundStyle(isOnSign ? ColorTokens.signSecondary : ColorTokens.textSecondary)
                 .frame(width: size, height: size)
-                .background(ColorTokens.cell, in: .circle)
+                .background(isOnSign ? ColorTokens.signRow : ColorTokens.cell, in: .circle)
                 .accessibilityHidden(true)
         }
     }

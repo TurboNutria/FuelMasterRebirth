@@ -67,8 +67,8 @@ struct HighlightedPin: View {
                     BrandLogo(brand: brand, size: 24).padding(.leading, -8).padding(.trailing, 2)
                 }
                 if level == .cheap { Image(systemName: "arrow.down").font(.caption.weight(.heavy)) }
-                Text(format.price(amount))
-                    .font(.system(.callout, weight: .bold).width(.condensed))
+                Text.raisingLast(format.price(amount), font: .system(.callout, weight: .bold).width(.condensed),
+                                 last: .system(.caption2, weight: .bold).width(.condensed), by: 5)
                     .monospacedDigit()
             }
             .foregroundStyle(colors.foreground)

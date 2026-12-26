@@ -79,16 +79,14 @@ public struct PriceChip: View {
         case .car: .system(size: 19, weight: .bold).width(.compressed)
         }
         guard let amount else { return Text(verbatim: "---").font(font) }
-        let text = format.price(amount)
-        let small = size == .car
+        let last = size == .car
             ? Font.system(size: 13, weight: .bold).width(.compressed)
             : Font.system(.caption2, weight: .semibold).width(.condensed)
         let raise: CGFloat = switch size {
-        case .regular: 5
+        case .regular, .car: 5
         case .small: 4
-        case .car: 5
         }
-        return Text("\(Text(verbatim: String(text.dropLast())).font(font))\(Text(verbatim: String(text.suffix(1))).font(small).baselineOffset(raise))")
+        return .raisingLast(format.price(amount), font: font, last: last, by: raise)
     }
 
     private static func sidePadding(_ size: Size) -> CGFloat {

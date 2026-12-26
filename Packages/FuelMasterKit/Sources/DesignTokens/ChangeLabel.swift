@@ -8,6 +8,7 @@ public struct ChangeLabel: View {
     let change: PriceChange
 
     @Environment(\.displayFormat) private var format
+    @Environment(\.isOnSign) private var isOnSign
 
     public init(change: PriceChange) {
         self.change = change
@@ -18,7 +19,8 @@ public struct ChangeLabel: View {
             if let arrow { Image(systemName: arrow).imageScale(.small) }
             Text(format.price(abs(change.difference))).monospacedDigit()
         }
-        .font(.caption.weight(.medium))
+        // Beside a sign's large digits, the size of the gap to the average.
+        .font((isOnSign ? Font.subheadline : .caption).weight(.medium))
         .foregroundStyle(color)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spokenText)
@@ -34,9 +36,9 @@ public struct ChangeLabel: View {
 
     private var color: Color {
         switch change.direction {
-        case .down: ColorTokens.priceDown
-        case .up: ColorTokens.priceUp
-        case .same: ColorTokens.textSecondary
+        case .down: isOnSign ? ColorTokens.signGreen : ColorTokens.priceDown
+        case .up: isOnSign ? ColorTokens.signRed : ColorTokens.priceUp
+        case .same: isOnSign ? ColorTokens.signSecondary : ColorTokens.textSecondary
         }
     }
 

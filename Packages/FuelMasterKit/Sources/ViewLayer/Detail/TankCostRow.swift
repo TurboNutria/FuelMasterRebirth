@@ -3,8 +3,8 @@ import DomainLayer
 import SwiftUI
 import ViewModelLayer
 
-/// "Depósito lleno · 55 l   101,20 €": label and amount on one line, stacked when they don't
-/// fit, so the amount never breaks.
+/// "Depósito lleno · 55 l   101,20 €" on the station's sign: label and amount on one line, stacked
+/// when they don't fit, so the amount never breaks.
 struct TankCostRow: View {
     let cost: FuelCost
 
@@ -20,13 +20,13 @@ struct TankCostRow: View {
         layout {
             Text("Depósito lleno · \(format.quantity(cost.quantity, unit: cost.unit))", bundle: .module)
                 .font(.subheadline)
-                .foregroundStyle(ColorTokens.textPrimary)
+                .foregroundStyle(ColorTokens.signSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
             Text(format.money(cost.amount))
                 .font(.system(.title3, weight: .semibold).width(.condensed))
                 .monospacedDigit()
-                .foregroundStyle(ColorTokens.textPrimary)
+                .foregroundStyle(ColorTokens.signText)
                 .fixedSize()
         }
         .accessibilityElement(children: .combine)

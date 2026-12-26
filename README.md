@@ -104,7 +104,7 @@ The App Group that shares the price cache with the widgets is only set for simul
 
 ## Tests
 
-Unit tests for the Network, Data, Domain and ViewModel layers live in the Swift package and run on macOS:
+Unit tests for the Network, Data, Domain and ViewModel layers live in the Swift package and run on macOS. The package also draws the shaded page on the Mac's GPU and checks that every text colour keeps a contrast of 4.5:1 on it:
 
 ```bash
 cd Packages/FuelMasterKit && swift test
@@ -160,6 +160,7 @@ DEBUG builds read these arguments, which are useful for screenshots and UI tests
 | `-FMSeedFavorites 3213,2909` | Add favourites, in that order |
 | `-FMSearch repsol` | Start with a search |
 | `-FMWidgetGallery YES` | Show every widget inside the app |
+| `-FMFlatPage YES` | Draw pages flat, as with Reduce Transparency |
 | `-FMFakeFold YES` | Simulate the open Duo's fold on an iPad simulator |
 | `-FMFakeFoldAcross YES` | With `-FMFakeFold`, turn the fold horizontal |
 

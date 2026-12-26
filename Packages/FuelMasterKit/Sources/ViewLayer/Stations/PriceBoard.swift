@@ -7,6 +7,8 @@ import ViewModelLayer
 /// the stations selling at it beside it. Long bands fold after four, with "4 más" to open them.
 struct PriceBoard: View {
     let bands: [PriceBand<StationListRow>]
+    /// A price that was already opened on the sign, so its band doesn't fold again.
+    let unfolded: Decimal?
     let onSelect: (StationID) -> Void
     let onToggleFavorite: (StationSummary) -> Void
 
@@ -63,6 +65,7 @@ struct PriceBoard: View {
             StationRow(row.summary, hours: row.hours, showsPrice: false, logoSize: 26)
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("station")
         .stationRowActions(row.summary.station, isFavorite: row.summary.isFavorite) {
             onToggleFavorite(row.summary)
         }
@@ -76,7 +79,7 @@ struct PriceBoard: View {
     }
 
     private func hiddenCount(of band: PriceBand<StationListRow>) -> Int {
-        guard band.items.count > Self.foldAbove, !expanded.contains(band.price) else { return 0 }
+        guard band.items.count > Self.foldAbove, band.price != unfolded, !expanded.contains(band.price) else { return 0 }
         return band.items.count - Self.foldedCount
     }
 }

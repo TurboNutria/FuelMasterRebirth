@@ -1174,6 +1174,17 @@
         }
       }
     },
+    "Las más baratas" : {
+      "comment" : "Above the sign, when several stations share the cheapest price",
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheapest"
+          }
+        }
+      }
+    },
     "Localidad" : {
       "localizations" : {
         "en-GB" : {
@@ -1954,6 +1965,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Use my location"
+          }
+        }
+      }
+    },
+    "Valorar FuelMaster" : {
+      "localizations" : {
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rate FuelMaster"
           }
         }
       }

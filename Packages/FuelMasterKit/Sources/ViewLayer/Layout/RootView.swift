@@ -51,7 +51,7 @@ public struct RootView: View {
         let accent = AccentColors.colors(for: settings.accent)
         Group {
             if !models.settings.isLoaded {
-                ColorTokens.background.ignoresSafeArea()
+                Color.clear.screenBackdrop()
             } else if !settings.onboardingCompleted {
                 OnboardingScreen(viewModel: models.onboarding)
             } else {
@@ -63,6 +63,8 @@ public struct RootView: View {
                 }
             }
         }
+        .modifier(ReviewPrompt(enabled: models.settings.isLoaded && settings.onboardingCompleted
+                               && !(mode == .sideBySide && isTentShape)))
         .tint(accent.tint)
         .environment(\.accentColors, accent)
         .environment(\.priceScale, settings.priceScale)
@@ -75,6 +77,7 @@ public struct RootView: View {
         .environment(models.search)
         .environment(models.settings)
         .environment(models.tent)
+        .movesBackdrop()
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .onChange(of: mode, initial: true) { _, newMode in
             router.layoutDidChange(to: newMode)
@@ -82,6 +85,7 @@ public struct RootView: View {
         .onAppear { router.isPanelCollapsed = storedPanelCollapsed }
         .onChange(of: router.isPanelCollapsed) { _, collapsed in storedPanelCollapsed = collapsed }
         .task { await models.settings.start() }
+        .task { await Chapa.prepare() }
     }
 
     /// A short landscape screen that's nearly square: the closed iPhone Duo held sideways

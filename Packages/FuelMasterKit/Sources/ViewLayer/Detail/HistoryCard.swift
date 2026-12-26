@@ -3,7 +3,8 @@ import DomainLayer
 import SwiftUI
 import ViewModelLayer
 
-/// "Últimos 7 días": the station's line in the accent, the dashed area average, and min / max / change.
+/// "Últimos 7 días", on a plate: the station's line in the accent, the dashed area average, and
+/// min / max / change.
 struct HistoryCard: View {
     let chart: HistoryChart
     let provinceName: String
@@ -63,7 +64,8 @@ struct HistoryCard: View {
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 16)
+        .plate()
     }
 
     /// Audio Graphs: VoiceOver can play the week as tones and step through each day.

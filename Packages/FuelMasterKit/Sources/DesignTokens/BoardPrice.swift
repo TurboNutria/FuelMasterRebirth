@@ -33,7 +33,7 @@ public struct BoardPrice: View {
             if differentiateWithoutColor, let arrow {
                 Image(systemName: arrow).font(.system(size: size * 0.45, weight: .heavy))
             }
-            Text("\(main)\(last)")
+            digits
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(shrinksToFit ? 0.4 : 1)
@@ -44,18 +44,10 @@ public struct BoardPrice: View {
         .accessibilityLabel(accessibilityText)
     }
 
-    private var digits: String { format.price(amount) }
-
-    private var main: Text {
-        Text(verbatim: String(digits.dropLast()))
-            .font(.system(size: size, weight: .semibold).width(.condensed))
-    }
-
     /// Cap tops line up: the small digit sits up by the difference in cap heights.
-    private var last: Text {
-        Text(verbatim: String(digits.suffix(1)))
-            .font(.system(size: size * 0.58, weight: .semibold).width(.condensed))
-            .baselineOffset(size * 0.42 * 0.7)
+    private var digits: Text {
+        .raisingLast(format.price(amount), font: .system(size: size, weight: .semibold).width(.condensed),
+                     last: .system(size: size * 0.58, weight: .semibold).width(.condensed), by: size * 0.42 * 0.7)
     }
 
     /// The pin ink, which reads on the page; monochrome's cheap pin is a fill, so its colour inks.

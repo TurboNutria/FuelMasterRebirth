@@ -28,6 +28,13 @@ public struct BestFavorite: Sendable, Equatable {
         self.summary = summary
         self.fuelCost = fuelCost
     }
+
+    /// Several at the same price: the first, in the user's order.
+    static func cheapest(of items: [FavoriteSummary], tankSize: Decimal) -> BestFavorite? {
+        items.compactMap(\.summary).min { $0.price.amount < $1.price.amount }.map { cheapest in
+            BestFavorite(summary: cheapest, fuelCost: CalculateFuelCost()(price: cheapest.price, tankSize: tankSize))
+        }
+    }
 }
 
 public struct FavoritesResult: Sendable, Equatable {
@@ -46,6 +53,12 @@ public struct FavoritesResult: Sendable, Equatable {
     }
 
     public static let empty = FavoritesResult(items: [], best: nil, missingProvinces: [], freshness: nil)
+
+    /// The same result once a favourite was removed or moved, with the cheapest of those that are left.
+    public func replacing(items: [FavoriteSummary], tankSize: Decimal) -> FavoritesResult {
+        FavoritesResult(items: items, best: .cheapest(of: items, tankSize: tankSize), missingProvinces: missingProvinces,
+                        freshness: freshness)
+    }
 }
 
 public struct FavoritesRequest: Sendable, Equatable {
@@ -67,7 +80,6 @@ public struct ObserveFavorites: Sendable {
     private let cache: any StationCacheRepository
     private let classify = ClassifyPrice()
     private let summarize = SummarizeArea()
-    private let fuelCost = CalculateFuelCost()
     private let openingHours: EvaluateOpeningHours
     private let sinceYesterday: ChangeSinceYesterday
     private let now: @Sendable () -> Date
@@ -124,10 +136,8 @@ public struct ObserveFavorites: Sendable {
             items.append(FavoriteSummary(entry: entry, station: station, summary: summary, change: change))
         }
 
-        let best = items.compactMap(\.summary).min { $0.price.amount < $1.price.amount }.map { cheapest in
-            BestFavorite(summary: cheapest, fuelCost: fuelCost(price: cheapest.price, tankSize: request.tankSize))
-        }
-        return FavoritesResult(items: items, best: best, missingProvinces: missing, freshness: freshness)
+        return FavoritesResult(items: items, best: .cheapest(of: items, tankSize: request.tankSize), missingProvinces: missing,
+                               freshness: freshness)
     }
 
     public func callAsFunction(_ request: FavoritesRequest) -> AsyncStream<FavoritesResult> {

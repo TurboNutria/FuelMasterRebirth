@@ -11,6 +11,7 @@ public struct GapLine: View {
     let spacing: CGFloat
 
     @Environment(\.displayFormat) private var format
+    @Environment(\.isOnSign) private var isOnSign
 
     public init(belowAverage: Decimal?, colored: Bool = true, spacing: CGFloat = 4) {
         self.belowAverage = belowAverage
@@ -20,23 +21,26 @@ public struct GapLine: View {
 
     public var body: some View {
         if let gap = belowAverage {
-            let amount = format.price(abs(gap))
             HStack(spacing: spacing) {
                 if gap != 0 { Image(systemName: gap > 0 ? "arrow.down" : "arrow.up").imageScale(.small) }
-                if gap > 0 {
-                    Text("\(amount) bajo la media", bundle: .module)
-                } else if gap < 0 {
-                    Text("\(amount) sobre la media", bundle: .module)
-                } else {
-                    Text("En la media", bundle: .module)
-                }
+                Text(verbatim: Self.text(gap, format: format))
             }
             .monospacedDigit()
-            .foregroundStyle(colored ? Self.color(gap) : Color.primary)
+            .foregroundStyle(colored ? color(gap) : Color.primary)
         }
     }
 
-    private static func color(_ gap: Decimal) -> Color {
-        gap > 0 ? ColorTokens.priceDown : gap < 0 ? ColorTokens.priceUp : ColorTokens.textSecondary
+    /// The words without the arrow, which is also how VoiceOver reads them.
+    public nonisolated static func text(_ belowAverage: Decimal, format: DisplayFormat) -> String {
+        let amount = format.price(abs(belowAverage))
+        if belowAverage > 0 { return String(localized: "\(amount) bajo la media", bundle: .module) }
+        if belowAverage < 0 { return String(localized: "\(amount) sobre la media", bundle: .module) }
+        return String(localized: "En la media", bundle: .module)
+    }
+
+    private func color(_ gap: Decimal) -> Color {
+        if gap > 0 { return isOnSign ? ColorTokens.signGreen : ColorTokens.priceDown }
+        if gap < 0 { return isOnSign ? ColorTokens.signRed : ColorTokens.priceUp }
+        return isOnSign ? ColorTokens.signSecondary : ColorTokens.textSecondary
     }
 }

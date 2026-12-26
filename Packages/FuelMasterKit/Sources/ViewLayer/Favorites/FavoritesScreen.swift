@@ -10,6 +10,7 @@ public struct FavoritesScreen: View {
     let viewModel: FavoritesViewModel
 
     @Environment(AppRouter.self) private var router
+    @Environment(\.keepsTopBar) private var keepsTopBar
     @State private var isEditing = false
 
     public init(viewModel: FavoritesViewModel) {
@@ -18,33 +19,62 @@ public struct FavoritesScreen: View {
 
     public var body: some View {
         NavigationStack {
-            List {
+            page
+                .refreshable { await viewModel.refresh(force: true) }
+                .overlay(alignment: .bottom) {
+                    if case .updating = viewModel.state { UpdatingPill().padding(.bottom, 12) }
+                }
+                #if os(iOS)
+                .toolbarVisibility(.hidden, for: .navigationBar)
+                #endif
+                .navigationDestination(isPresented: router.detailPushBinding(on: .favorites)) {
+                    DetailPane(presentation: .push)
+                }
+        }
+        .task { await viewModel.start() }
+    }
+
+    /// The title and Editar stay on screen where there's room; elsewhere they scroll away.
+    @ViewBuilder private var page: some View {
+        if keepsTopBar {
+            list {}
+                // The title is plain text on the page, so no row may show behind it.
+                .screenBackdrop(barIsGlass: false) { bar }
+        } else {
+            list {
                 Section {
                     FavoritesHeader(viewModel: viewModel, isEditing: $isEditing)
                 }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 0, leading: Metrics.screenMargin, bottom: 0, trailing: Metrics.screenMargin))
                 .listRowSeparator(.hidden)
-                FavoritesListContent(viewModel: viewModel)
             }
-            // Rows straight on the background with hairlines, like Gasolineras.
-            .listStyle(.plain)
-            #if os(iOS)
-            .environment(\.editMode, .constant(isEditing ? .active : .inactive))
-            #endif
-            .scrollContentBackground(.hidden)
-            .background(ColorTokens.background)
-            .refreshable { await viewModel.refresh(force: true) }
-            .overlay(alignment: .bottom) {
-                if case .updating = viewModel.state { UpdatingPill().padding(.bottom, 12) }
-            }
-            #if os(iOS)
-            .toolbarVisibility(.hidden, for: .navigationBar)
-            #endif
-            .navigationDestination(isPresented: router.detailPushBinding(on: .favorites)) {
-                DetailPane(presentation: .push)
-            }
+            .fadesAtTop()
+            .signFadesAtBottom()
+            .screenBackdrop()
         }
-        .task { await viewModel.start() }
+    }
+
+    private func list(@ViewBuilder header: () -> some View) -> some View {
+        List {
+            header()
+            FavoritesListContent(viewModel: viewModel, isEditing: isEditing)
+        }
+        // Rows straight on the background with hairlines, like Gasolineras.
+        .listStyle(.plain)
+        #if os(iOS)
+        .environment(\.editMode, .constant(isEditing ? .active : .inactive))
+        #endif
+        .scrollContentBackground(.hidden)
+    }
+
+    private var bar: some View {
+        HStack(spacing: 10) {
+            ScreenTitle(Text("Favoritos", bundle: .module)).padding(.leading, 4)
+            Spacer(minLength: 0)
+            FavoritesEditButton(isEditing: $isEditing, isEnabled: viewModel.state.content != nil)
+                .buttonStyle(BarButtonStyle())
+        }
+        .besideWindowButtons()
     }
 }

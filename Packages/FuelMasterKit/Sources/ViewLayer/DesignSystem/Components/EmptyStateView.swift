@@ -36,8 +36,8 @@ public struct EmptyStateView: View {
                 .foregroundStyle(ColorTokens.textSecondary)
         } actions: {
             if let actionTitle, let action {
-                // Plain tinted text: the action sits on the page, and glass is kept for controls
-                // floating over the map.
+                // Plain tinted text: glass is for controls that float over something that moves, and
+                // for a page's one main button.
                 Button(actionTitle, action: action)
                     .buttonStyle(.plainAccent)
             }

@@ -28,13 +28,15 @@ public struct OnboardingScreen: View {
             }
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(ColorTokens.background)
+            .fadesAtTop()
+            .screenBackdrop()
             .toolbar {
                 if viewModel.step != .welcome {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(action: viewModel.back) {
                             Label { Text("Atrás", bundle: .module) } icon: { Image(systemName: "chevron.left") }
                         }
+                        .tint(ColorTokens.textPrimary)
                     }
                 }
             }
@@ -87,35 +89,24 @@ struct OnboardingHeading: View {
     }
 }
 
-/// The accent button at the bottom of each step.
+/// The main button at the bottom of each step, in tinted glass like "Cómo llegar".
 struct OnboardingButton: View {
     let title: Text
     let action: () -> Void
 
-    var body: some View {
-        Button(action: action) { title }
-            .buttonStyle(OnboardingButtonStyle())
-    }
-}
-
-/// A flat accent capsule. Not `.borderedProminent`: on iOS 26 that adds a glass rim and a
-/// shadow, and this button sits on the page rather than over the map.
-struct OnboardingButtonStyle: ButtonStyle {
     @Environment(\.accentColors) private var accent
 
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.body.weight(.semibold))
-            .foregroundStyle(accent.onFill)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .background(accent.fill, in: .capsule)
-            .contentShape(.capsule)
-            .opacity(configuration.isPressed ? 0.8 : 1)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+    var body: some View {
+        Button(action: action) {
+            title
+                .font(.body.weight(.semibold))
+                .foregroundStyle(accent.onFill)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, minHeight: 38)
+        }
+        .buttonStyle(.glassProminent)
+        .tint(accent.fill)
+        .accessibilityIdentifier("mainButton")
     }
 }
 
@@ -202,11 +193,9 @@ struct FuelStep: View {
                     .foregroundStyle(ColorTokens.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                SettingsSection(nil, spacingAbove: 16) {
+                    .padding(.top, 12)
+                    .padding(.horizontal, 4)
+                SettingsSection(nil, spacingAbove: 14) {
                     ForEach(Product.allCases) { product in
                         Button {
                             viewModel.product = product
@@ -222,20 +211,29 @@ struct FuelStep: View {
                             }
                             .contentShape(.rect)
                         }
+                        .buttonStyle(.plain)
                         .accessibilityAddTraits(product == viewModel.product ? .isSelected : [])
                     }
                 }
             }
-            // Pinned under the list, so it isn't missed below twelve fuels.
-            VStack(spacing: 0) {
-                RowSeparator()
-                TankSizeRow(size: viewModel.tankSize, unit: viewModel.product.unit) { viewModel.setTankSize($0) }
-                    .frame(minHeight: 32)
-                    .padding(.vertical, 12)
-                OnboardingButton(title: Text("Siguiente", bundle: .module), action: viewModel.next)
-                    .padding(.top, 12)
+            // The list goes on under what's pinned below it: it fades out there, and not over its last row.
+            .mask {
+                VStack(spacing: 0) {
+                    Color.black
+                    LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 20)
+                }
+                .ignoresSafeArea()
             }
-            .padding(.horizontal, Metrics.screenMargin)
+            // Pinned under the list, so it isn't missed below ten fuels.
+            VStack(spacing: 16) {
+                PlateRows {
+                    TankSizeRow(size: viewModel.tankSize, unit: viewModel.product.unit) { viewModel.setTankSize($0) }
+                }
+                OnboardingButton(title: Text("Siguiente", bundle: .module), action: viewModel.next)
+                    .padding(.horizontal, Metrics.screenMargin - Metrics.signMargin)
+            }
+            .padding(.horizontal, Metrics.signMargin)
             .padding(.bottom, 16)
         }
     }

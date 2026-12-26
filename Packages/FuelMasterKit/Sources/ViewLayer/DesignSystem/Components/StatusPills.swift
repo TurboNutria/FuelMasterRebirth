@@ -4,9 +4,20 @@ import SwiftUI
 /// "Actualizando…" while new prices load over the cache. Never announced: it would be noise
 /// every 30 minutes (canvas: Accesibilidad).
 public struct UpdatingPill: View {
+    @Environment(\.isInPanel) private var isInPanel
+
     public init() {}
 
     public var body: some View {
+        if isInPanel {
+            // Solid: the panel under it is glass already.
+            pill.background(ColorTokens.surface, in: .capsule)
+        } else {
+            pill.glassEffect(.regular, in: .capsule)
+        }
+    }
+
+    private var pill: some View {
         HStack(spacing: 8) {
             ProgressView().controlSize(.small)
             Text("Actualizando…", bundle: .module)
@@ -15,7 +26,6 @@ public struct UpdatingPill: View {
         .foregroundStyle(ColorTokens.textSecondary)
         .padding(.horizontal, 14)
         .frame(minHeight: 36)
-        .glassEffect(.regular, in: .capsule)
     }
 }
 
