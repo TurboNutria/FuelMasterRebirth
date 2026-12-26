@@ -33,6 +33,18 @@ struct RefreshTests {
         #expect(try await cache.stations(in: [madrid]).count == 1)
     }
 
+    /// The ministry answering "OK" with no stations keeps the cached prices.
+    @Test func anEmptyAnswerKeepsTheCache() async throws {
+        let empty = ProvinceSnapshot(provinceID: madrid, stations: [], snapshotDate: now)
+        let remote = FakeRemote(snapshots: [madrid: empty])
+        let cache = FakeCache(stored: [madrid: [Fixtures.station("1", diesel: "1.859")]])
+        let outcome = await RefreshPrices(remote: remote, cache: cache)([madrid], force: true)
+
+        #expect(outcome.updated.isEmpty)
+        #expect(outcome.failed[madrid] == .serverUnavailable)
+        #expect(try await cache.stations(in: [madrid]).count == 1)
+    }
+
     @Test func backfillFetchesOnlyMissingDaysOfTheLastWeek() async throws {
         let moment = now
         var calendar = Calendar(identifier: .gregorian)

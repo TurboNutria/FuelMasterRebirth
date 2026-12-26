@@ -72,7 +72,11 @@ public struct RefreshPrices: Sendable {
 
     private func fetch(_ province: ProvinceID) async -> Result<ProvinceSnapshot, DomainError> {
         do {
-            return .success(try await remote.currentPrices(province: province))
+            let snapshot = try await remote.currentPrices(province: province)
+            // Every province has stations. The ministry sometimes answers "OK" with an empty list
+            // (seen 2026-12-18); saving it would wipe good prices, so it counts as the server failing.
+            guard !snapshot.stations.isEmpty else { return .failure(.serverUnavailable) }
+            return .success(snapshot)
         } catch let error as DomainError {
             return .failure(error)
         } catch {
