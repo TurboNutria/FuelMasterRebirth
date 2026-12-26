@@ -36,23 +36,11 @@ struct FuelMasterApp: App {
                 #if DEBUG
                 if let widgetGallery {
                     WidgetGalleryScreen(content: widgetGallery.0, stale: widgetGallery.1)
-                } else if let models {
-                    RootView(router: router, models: models)
-                } else if let startupError {
-                    ContentUnavailableView("No se pudo abrir la base de datos", systemImage: "exclamationmark.triangle",
-                                           description: Text(startupError))
                 } else {
-                    ProgressView()
+                    root
                 }
                 #else
-                if let models {
-                    RootView(router: router, models: models)
-                } else if let startupError {
-                    ContentUnavailableView("No se pudo abrir la base de datos", systemImage: "exclamationmark.triangle",
-                                           description: Text(startupError))
-                } else {
-                    ProgressView()
-                }
+                root
                 #endif
             }
             .onOpenURL { router.open($0) }
@@ -107,6 +95,25 @@ struct FuelMasterApp: App {
             Self.scheduleRefresh()
             guard let dependencies = try? await AppDependencies.shared.get() else { return }
             await dependencies.refreshInBackground()
+        }
+    }
+
+    /// The app, once the database is open. Until then, on the launch screen's colour: on the system's white,
+    /// opening the app flashed.
+    @ViewBuilder private var root: some View {
+        if let models {
+            RootView(router: router, models: models)
+        } else {
+            Group {
+                if let startupError {
+                    ContentUnavailableView("No se pudo abrir la base de datos", systemImage: "exclamationmark.triangle",
+                                           description: Text(startupError))
+                } else {
+                    ProgressView()
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color("LaunchBackground"), ignoresSafeAreaEdges: .all)
         }
     }
 
