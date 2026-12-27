@@ -137,7 +137,7 @@ struct WidgetTests {
         stored.lastLocation = sol
         let fresh = Freshness(snapshotDate: now, fetchedAt: now.addingTimeInterval(-5 * 60))
         let cache = FakeCache(freshness: [toledo: fresh])
-        let remote = FakeRemote(snapshots: [madrid: ProvinceSnapshot(provinceID: madrid, stations: [], snapshotDate: now)])
+        let remote = FakeRemote(snapshots: [madrid: ProvinceSnapshot(provinceID: madrid, stations: [Fixtures.station("1", diesel: "1.859")], snapshotDate: now)])
         let favorites = FakeFavorites()
         try? await favorites.add(StationID("7"), province: toledo)
         let widgets = FakeWidgets()
